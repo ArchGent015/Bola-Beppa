@@ -4,6 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>BolaBeppa - Sistem Rekap Stok Kue Tradisional</title>
+    <!-- Favicon & Ikon Layar Utama HP (Logo BolaBeppa) -->
+    <link rel="icon" type="image/png" href="LOGO BOLA BEPPA_2.png">
+    <link rel="shortcut icon" type="image/jpeg" href="LOGO BOLA BEPPA_2.jpg">
+    <link rel="apple-touch-icon" href="LOGO BOLA BEPPA_2.png">
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Font Inter & Fredoka untuk sentuhan branding -->
@@ -74,7 +78,7 @@
                 <!-- Logo & Judul Login -->
                 <div class="flex flex-col items-center text-center mb-6">
                     <div class="w-16 h-16 rounded-full overflow-hidden mb-3 shadow-md">
-                        <img src="LOGO BOLA BEPPA_2.jpg" alt="Logo BolaBeppa" class="w-full h-full object-cover rounded-full" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+                        <img src="LOGO BOLA BEPPA_2.png" alt="Logo BolaBeppa" class="w-full h-full object-cover rounded-full" onerror="if(!this.dataset.triedJpg){this.dataset.triedJpg='1';this.src='LOGO BOLA BEPPA_2.jpg';}else{this.style.display='none';this.nextElementSibling.style.display='block';}" />
                         <svg viewBox="0 0 200 200" class="w-full h-full hidden rounded-full">
                             <circle cx="100" cy="100" r="100" fill="#DC2626"/>
                             <polygon points="66,15 166,46 161,56 64,18" fill="#FFFFFF"/>
@@ -157,7 +161,7 @@
                 <!-- Brand Logo & Title -->
                 <div class="flex items-center gap-3 min-w-0">
                     <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-full shrink-0 overflow-hidden transition-transform duration-300 hover:scale-105 flex items-center justify-center">
-                        <img src="LOGO BOLA BEPPA_2.jpg" alt="Logo BolaBeppa" class="w-full h-full object-cover rounded-full" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+                        <img src="LOGO BOLA BEPPA_2.png" alt="Logo BolaBeppa" class="w-full h-full object-cover rounded-full" onerror="if(!this.dataset.triedJpg){this.dataset.triedJpg='1';this.src='LOGO BOLA BEPPA_2.jpg';}else{this.style.display='none';this.nextElementSibling.style.display='block';}" />
                         <svg viewBox="0 0 200 200" class="w-full h-full hidden rounded-full">
                             <circle cx="100" cy="100" r="100" fill="#DC2626"/>
                             <polygon points="66,15 166,46 161,56 64,18" fill="#FFFFFF"/>
@@ -774,6 +778,11 @@
     <div id="toastContainer" class="fixed bottom-24 lg:bottom-5 left-3.5 right-3.5 sm:left-auto sm:right-5 z-50 flex flex-col items-stretch sm:items-end gap-2 pointer-events-none"></div>
 
     <!-- JavaScript Application Logic + Firebase Cloud Sync & Multi-User Auth -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
         // Konfigurasi Firebase dari Environment atau Pengaturan Mandiri (GitHub Pages)
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'bolabeppa-e35f0';
         
@@ -812,7 +821,86 @@
 
         let app = null;
         let auth = null;
-// ... existing code ... -->
+        let db = null;
+        let currentFirebaseUser = null;
+        let unsubscribeRekap = null;
+        let unsubscribeSessions = null;
+        let isApplyingRemoteUpdate = false;
+        let sesiPetugas = null;
+        let shiftAktif = 'shift1';
+
+        // Inisialisasi Tanggal Hari Ini (Zona Waktu Lokal)
+        const dateInput = document.getElementById('tanggalRekap');
+        const localDateObj = new Date();
+        const today = new Date(localDateObj.getTime() - (localDateObj.getTimezoneOffset() * 60000))
+            .toISOString()
+            .split('T')[0];
+        dateInput.value = today;
+
+        // Data Default Kue Tradisional BolaBeppa
+        function getDefaultDaftarKue() {
+            return [
+                {
+                    id: 'k_1',
+                    nama: 'Barongko Pisang',
+                    harga: 3500,
+                    sumber: 'Dapur BolaBeppa',
+                    shift1: { masuk: 30, terjual: 22, rusak: 1, lainnya: 1 },
+                    shift2: { masuk: 15, terjual: 10, rusak: 0, lainnya: 0 }
+                },
+                {
+                    id: 'k_2',
+                    nama: 'Jalangkote Spesial',
+                    harga: 3000,
+                    sumber: 'Dapur BolaBeppa',
+                    shift1: { masuk: 40, terjual: 35, rusak: 0, lainnya: 2 },
+                    shift2: { masuk: 25, terjual: 18, rusak: 1, lainnya: 0 }
+                },
+                {
+                    id: 'k_3',
+                    nama: 'Putu Cangkir Gula Merah',
+                    harga: 2500,
+                    sumber: 'Penitip Ibu Hj. Siti',
+                    shift1: { masuk: 35, terjual: 30, rusak: 2, lainnya: 0 },
+                    shift2: { masuk: 20, terjual: 14, rusak: 0, lainnya: 1 }
+                },
+                {
+                    id: 'k_4',
+                    nama: 'Cucuru Bayao',
+                    harga: 4000,
+                    sumber: 'Dapur BolaBeppa',
+                    shift1: { masuk: 20, terjual: 15, rusak: 0, lainnya: 0 },
+                    shift2: { masuk: 10, terjual: 6, rusak: 0, lainnya: 0 }
+                },
+                {
+                    id: 'k_5',
+                    nama: 'Bannang-Bannang',
+                    harga: 2500,
+                    sumber: 'Penitip Daeng Naba',
+                    shift1: { masuk: 25, terjual: 20, rusak: 1, lainnya: 1 },
+                    shift2: { masuk: 15, terjual: 11, rusak: 0, lainnya: 0 }
+                }
+            ];
+        }
+
+        function getDefaultRiwayatLog() {
+            return [
+                { waktu: '07:15', shift: 'shift1', tipe: 'masuk', kue: 'Barongko Pisang', jumlah: 30, catatan: 'Kloter pagi hangat', petugas: 'Rina' },
+                { waktu: '09:30', shift: 'shift1', tipe: 'terjual', kue: 'Jalangkote Spesial', jumlah: 20, catatan: 'Pesanan kantor', petugas: 'Rina' },
+                { waktu: '11:10', shift: 'shift1', tipe: 'lainnya', kue: 'Barongko Pisang', jumlah: 1, catatan: 'Tester Pelanggan', petugas: 'Rina' },
+                { waktu: '15:05', shift: 'shift2', tipe: 'masuk', kue: 'Jalangkote Spesial', jumlah: 25, catatan: 'Kloter sore', petugas: 'Budi' }
+            ];
+        }
+
+        let daftarKue = getDefaultDaftarKue();
+        let riwayatLog = getDefaultRiwayatLog();
+
+        // Inisialisasi Autentikasi Firebase Cloud
+        async function initCloudAuth() {
+            const dot = document.getElementById('authStatusDot');
+            const text = document.getElementById('authStatusText');
+            const uidDisplay = document.getElementById('displayDeviceUserId');
+
             if (!firebaseConfig) {
                 dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-500';
                 text.textContent = 'Siap Offline / Klik "Pengaturan Server Firebase" untuk Cloud';
