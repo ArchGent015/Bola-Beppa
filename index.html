@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>BolaBeppa - Sistem Rekap Stok Kue Tradisional</title>
     <!-- Favicon & Ikon Layar Utama HP (Logo BolaBeppa) -->
     <link rel="icon" type="image/png" href="LOGO BOLA BEPPA_2.png">
@@ -65,6 +65,12 @@
         button, a, select, input {
             -webkit-tap-highlight-color: transparent;
             touch-action: manipulation;
+        }
+        /* Mencegah auto-zoom di HP (iOS Safari / Android) saat mengetik */
+        @media screen and (max-width: 768px) {
+            input, select, textarea {
+                font-size: 16px !important;
+            }
         }
     </style>
 </head>
