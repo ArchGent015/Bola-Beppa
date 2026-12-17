@@ -95,15 +95,7 @@
                         </svg>
                     </div>
                     <h2 class="font-brand text-2xl text-slate-800">Bola<span class="text-beppaRed">Beppa</span></h2>
-                    <p class="text-xs text-slate-500 mt-1">Masuk ke Sesi Operasional & Sinkronisasi Cloud</p>
-                </div>
-
-                <!-- Status Koneksi Cloud -->
-                <div id="cloudAuthStatusBox" class="mb-5 p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between text-xs">
-                    <span class="text-slate-600 font-medium flex items-center gap-2">
-                        <span id="authStatusDot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
-                        <span id="authStatusText">Menghubungkan ke server cloud...</span>
-                    </span>
+                    <p class="text-xs text-slate-500 mt-1">Masuk ke Sesi Operasional &amp; Rekap Stok</p>
                 </div>
 
                 <!-- Form Sesi Login -->
@@ -132,20 +124,6 @@
                         <span>Masuk & Mulai Rekap</span>
                     </button>
                 </form>
-
-                <!-- Tombol Pengaturan Firebase Config untuk Deploy GitHub / Hosting Mandiri -->
-                <div class="mt-4">
-                    <button type="button" onclick="openModalCloudConfig()" class="w-full py-2.5 px-3.5 rounded-xl border border-slate-200 hover:border-beppaRed/40 hover:bg-red-50/40 text-slate-600 hover:text-beppaRed text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer">
-                        <i data-lucide="settings" class="w-3.5 h-3.5"></i>
-                        <span>Pengaturan Server Firebase (Untuk GitHub Pages)</span>
-                    </button>
-                </div>
-
-                <!-- Info User ID Perangkat untuk Multi-User -->
-                <div class="mt-4 pt-3.5 border-t border-slate-100 text-center">
-                    <p class="text-[11px] text-slate-400">ID Sesi Perangkat (Cloud Sync):</p>
-                    <p id="displayDeviceUserId" class="text-[11px] font-mono text-slate-600 break-all mt-0.5 select-all">Menunggu otentikasi...</p>
-                </div>
             </div>
         </div>
     </div>
@@ -279,237 +257,196 @@
                         <i data-lucide="arrow-right-circle" class="w-4 h-4"></i>
                         <span>Oper Sisa Stok ke Shift 2</span>
                     </button>
+                    <button type="button" onclick="operStokShift2KeBesokConfirm()" id="btnOperKeBesok" class="hidden w-full sm:w-auto min-h-[44px] bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow-sm transition-all flex items-center justify-center gap-2 active:scale-95 cursor-pointer">
+                        <i data-lucide="calendar-plus" class="w-4 h-4"></i>
+                        <span>Oper Sisa Stok ke Shift 1 Besok</span>
+                    </button>
                 </div>
             </div>
 
-            <!-- Ringkasan Statistik (Cards dengan Desain Modern & Accent Border) -->
-            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
-                <!-- Total Masuk -->
-                <div class="bg-white rounded-2xl p-3.5 sm:p-5 shadow-sm hover:shadow-md transition-shadow border border-slate-200/80 border-t-4 border-t-blue-500 flex flex-col justify-between">
-                    <div class="flex items-center justify-between mb-2 sm:mb-3">
-                        <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-500">Total Masuk</span>
-                        <div class="p-1.5 sm:p-2 bg-blue-50 text-blue-600 rounded-xl"><i data-lucide="package-plus" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i></div>
+            <!-- Kartu Ringkasan Statistik Real-Time -->
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/90 border-t-4 border-t-blue-500">
+                    <div class="flex items-center justify-between text-blue-600 mb-1.5">
+                        <span class="text-xs font-bold uppercase tracking-wide">Masuk</span>
+                        <i data-lucide="arrow-down-circle" class="w-4 h-4"></i>
                     </div>
-                    <div>
-                        <p id="statMasuk" class="text-2xl sm:text-3xl font-extrabold text-slate-800 tracking-tight">0</p>
-                        <p class="text-[10px] sm:text-[11px] text-slate-400 mt-1 font-medium">Stok awal + masuk</p>
-                    </div>
+                    <p id="statMasuk" class="text-2xl sm:text-3xl font-extrabold text-slate-800">0</p>
+                    <p class="text-[11px] text-slate-400 mt-0.5">Total kue masuk (pcs)</p>
                 </div>
 
-                <!-- Total Terjual -->
-                <div class="bg-white rounded-2xl p-3.5 sm:p-5 shadow-sm hover:shadow-md transition-shadow border border-slate-200/80 border-t-4 border-t-emerald-500 flex flex-col justify-between">
-                    <div class="flex items-center justify-between mb-2 sm:mb-3">
-                        <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-500">Terjual</span>
-                        <div class="p-1.5 sm:p-2 bg-emerald-50 text-emerald-600 rounded-xl"><i data-lucide="shopping-bag" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i></div>
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/90 border-t-4 border-t-emerald-500">
+                    <div class="flex items-center justify-between text-emerald-600 mb-1.5">
+                        <span class="text-xs font-bold uppercase tracking-wide">Terjual</span>
+                        <i data-lucide="shopping-bag" class="w-4 h-4"></i>
                     </div>
-                    <div>
-                        <p id="statTerjual" class="text-2xl sm:text-3xl font-extrabold text-emerald-600 tracking-tight">0</p>
-                        <p id="statOmzet" class="text-[11px] sm:text-xs font-bold text-emerald-700 mt-1 bg-emerald-50 inline-block px-2 py-0.5 rounded-md">Rp 0</p>
-                    </div>
+                    <p id="statTerjual" class="text-2xl sm:text-3xl font-extrabold text-slate-800">0</p>
+                    <p id="statOmzet" class="text-xs font-bold text-emerald-700 mt-0.5">Rp 0</p>
                 </div>
 
-                <!-- Rusak / Basi -->
-                <div class="bg-white rounded-2xl p-3.5 sm:p-5 shadow-sm hover:shadow-md transition-shadow border border-slate-200/80 border-t-4 border-t-rose-500 flex flex-col justify-between">
-                    <div class="flex items-center justify-between mb-2 sm:mb-3">
-                        <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-500">Rusak / Basi</span>
-                        <div class="p-1.5 sm:p-2 bg-rose-50 text-rose-600 rounded-xl"><i data-lucide="alert-triangle" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i></div>
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/90 border-t-4 border-t-rose-500">
+                    <div class="flex items-center justify-between text-rose-600 mb-1.5">
+                        <span class="text-xs font-bold uppercase tracking-wide">Rusak</span>
+                        <i data-lucide="alert-triangle" class="w-4 h-4"></i>
                     </div>
-                    <div>
-                        <p id="statRusak" class="text-2xl sm:text-3xl font-extrabold text-rose-600 tracking-tight">0</p>
-                        <p class="text-[10px] sm:text-[11px] text-slate-400 mt-1 font-medium">Tidak layak jual</p>
-                    </div>
+                    <p id="statRusak" class="text-2xl sm:text-3xl font-extrabold text-slate-800">0</p>
+                    <p class="text-[11px] text-slate-400 mt-0.5">Basi / cacat (pcs)</p>
                 </div>
 
-                <!-- Lainnya (Tester/Retur/Bonus) -->
-                <div class="bg-white rounded-2xl p-3.5 sm:p-5 shadow-sm hover:shadow-md transition-shadow border border-slate-200/80 border-t-4 border-t-amber-500 flex flex-col justify-between">
-                    <div class="flex items-center justify-between mb-2 sm:mb-3">
-                        <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-500">Lainnya</span>
-                        <div class="p-1.5 sm:p-2 bg-amber-50 text-amber-600 rounded-xl"><i data-lucide="gift" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i></div>
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/90 border-t-4 border-t-amber-500">
+                    <div class="flex items-center justify-between text-amber-600 mb-1.5">
+                        <span class="text-xs font-bold uppercase tracking-wide">Lainnya</span>
+                        <i data-lucide="gift" class="w-4 h-4"></i>
                     </div>
-                    <div>
-                        <p id="statLainnya" class="text-2xl sm:text-3xl font-extrabold text-amber-600 tracking-tight">0</p>
-                        <p class="text-[10px] sm:text-[11px] text-slate-400 mt-1 font-medium">Tester / Retur</p>
-                    </div>
+                    <p id="statLainnya" class="text-2xl sm:text-3xl font-extrabold text-slate-800">0</p>
+                    <p class="text-[11px] text-slate-400 mt-0.5">Tester / retur / bonus</p>
                 </div>
 
-                <!-- Sisa Stok Highlight Card (Soft Dark Slate yang Tenang) -->
-                <div class="rounded-2xl p-4 sm:p-5 shadow-md shadow-slate-900/5 flex flex-col justify-between col-span-2 lg:col-span-2 bg-gradient-to-br from-slate-800 via-slate-800 to-slate-900 text-white relative overflow-hidden border border-slate-700/80">
-                    <!-- Dekorasi halus di pojok -->
-                    <div class="absolute -right-6 -top-6 w-24 h-24 rounded-full bg-red-500/15 blur-xl pointer-events-none"></div>
-                    <div class="flex items-center justify-between mb-2 relative z-10">
-                        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
-                            <span class="w-2 h-2 rounded-full bg-amber-400"></span>
-                            Sisa Stok Etalase
-                        </span>
-                        <div class="p-2 bg-white/10 rounded-xl text-amber-300"><i data-lucide="layers" class="w-4 h-4"></i></div>
+                <div class="col-span-2 md:col-span-1 lg:col-span-1 bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-800 border-t-4 border-t-beppaYellow text-white">
+                    <div class="flex items-center justify-between text-beppaYellow mb-1.5">
+                        <span class="text-xs font-bold uppercase tracking-wide">Sisa Stok</span>
+                        <i data-lucide="package" class="w-4 h-4"></i>
                     </div>
-                    <div class="flex items-end justify-between gap-2 relative z-10 mt-1">
-                        <div>
-                            <p id="statSisa" class="text-3xl sm:text-4xl font-extrabold text-amber-300 tracking-tight">0 <span class="text-sm font-medium text-slate-300">pcs</span></p>
-                            <p class="text-[11px] text-slate-400 mt-1">Siap jual di etalase saat ini</p>
-                        </div>
-                        <button type="button" onclick="openModalRekapTeks()" class="min-h-[42px] bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-sm transition-all flex items-center gap-1.5 active:scale-95 shrink-0 cursor-pointer">
-                            <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
-                            <span>Laporan WA</span>
-                        </button>
-                    </div>
+                    <p id="statSisa" class="text-2xl sm:text-3xl font-extrabold text-white">0 <span class="text-sm font-normal text-slate-300">pcs</span></p>
+                    <p class="text-[11px] text-slate-400 mt-0.5">Tersedia di etalase</p>
                 </div>
             </div>
         </section>
 
-        <!-- Form Input Mutasi Cepat & Tabel Rekap -->
-        <section class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
-            <!-- Panel Input Transaksi (4 Kolom di Layar Besar) -->
-            <div id="sectionCatat" data-nav-section="sectionCatat" class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200/90 p-4 sm:p-6 scroll-mt-36">
-                <div class="flex items-center justify-between gap-2 pb-3.5 mb-4 border-b border-slate-100">
-                    <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-xl bg-red-50 text-beppaRed flex items-center justify-center border border-red-100 shrink-0">
-                            <i data-lucide="edit-3" class="w-5 h-5"></i>
+        <!-- Form Catat Mutasi & Tabel/Kartu Rekap Stok -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
+            <!-- Kolom Kiri: Form Input Mutasi -->
+            <section id="sectionCatat" data-nav-section="sectionCatat" class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200/90 p-4 sm:p-6 scroll-mt-36">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center gap-2.5">
+                        <div class="p-2 bg-red-50 text-beppaRed rounded-xl">
+                            <i data-lucide="edit-3" class="w-4 h-4"></i>
                         </div>
                         <div>
-                            <h2 class="font-bold text-slate-800 text-base">Catat Mutasi Kue</h2>
-                            <p id="subJudulForm" class="text-xs text-slate-500">Input pada <strong class="text-beppaRed">Shift 1</strong></p>
+                            <h3 class="font-bold text-slate-800 text-base">Catat Mutasi Kue</h3>
+                            <p id="subJudulForm" class="text-xs text-slate-500">Input pada <strong class="text-beppaRed">Shift 1 (Pagi)</strong></p>
                         </div>
                     </div>
                 </div>
 
-                <!-- Peringatan saat berada di tab Total Harian -->
-                <div id="infoModeGabungan" class="hidden mb-4 p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 space-y-2">
-                    <p class="font-bold flex items-center gap-1.5">
-                        <i data-lucide="info" class="w-4 h-4 text-amber-600 shrink-0"></i>
-                        Mode Rekap Gabungan (Shift 1 + 2)
-                    </p>
-                    <p class="text-amber-800/90 leading-relaxed">Pilih <strong>Shift 1</strong> atau <strong>Shift 2</strong> di bagian atas jika ingin mencatat mutasi masuk/keluar baru.</p>
+                <div id="infoModeGabungan" class="hidden mb-4 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 font-medium">
+                    Sedang melihat mode <strong>Total Harian</strong>. Pilih <strong>Shift 1</strong> atau <strong>Shift 2</strong> di atas untuk mencatat mutasi baru.
                 </div>
 
                 <form id="formMutasi" onsubmit="handleTambahMutasi(event)" class="space-y-4">
-                    <!-- Pilih Jenis Kue -->
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Pilih Kue Tradisional</label>
-                        <div class="relative">
-                            <select id="pilihKue" required class="w-full appearance-none rounded-xl border border-slate-300 bg-slate-50/70 px-3.5 py-3 text-sm font-semibold text-slate-800 focus:bg-white focus:border-beppaRed focus:ring-2 focus:ring-red-100 outline-none transition cursor-pointer">
-                                <!-- Diisi via JS -->
-                            </select>
-                            <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                        </div>
+                        <label for="pilihKue" class="block text-xs font-bold text-slate-700 mb-1.5">Pilih Jenis Kue</label>
+                        <select id="pilihKue" required class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-800 focus:border-beppaRed focus:ring-2 focus:ring-red-100 outline-none"></select>
                     </div>
 
-                    <!-- Jenis Aktivitas (Radio Pill Buttons - Ramah Sentuhan Mobile) -->
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Kategori Mutasi</label>
-                        <div class="grid grid-cols-2 gap-2.5">
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Jenis Mutasi</label>
+                        <div class="grid grid-cols-2 gap-2">
                             <label class="cursor-pointer">
-                                <input type="radio" name="jenisMutasi" value="masuk" class="peer sr-only" checked onchange="toggleKeteranganLainnya()">
-                                <div class="rounded-xl border-2 border-slate-100 bg-slate-50/50 p-3 text-center text-xs font-bold text-slate-600 peer-checked:border-blue-600 peer-checked:bg-blue-50 peer-checked:text-blue-700 transition-all flex items-center justify-center gap-1.5 active:scale-95">
-                                    <i data-lucide="arrow-down-left" class="w-4 h-4"></i> Kue Masuk
+                                <input type="radio" name="jenisMutasi" value="masuk" checked onchange="toggleKeteranganLainnya()" class="peer sr-only">
+                                <div class="text-center py-2.5 px-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 peer-checked:bg-blue-50 peer-checked:border-blue-500 peer-checked:text-blue-700 transition">
+                                    + Kue Masuk
                                 </div>
                             </label>
                             <label class="cursor-pointer">
-                                <input type="radio" name="jenisMutasi" value="terjual" class="peer sr-only" onchange="toggleKeteranganLainnya()">
-                                <div class="rounded-xl border-2 border-slate-100 bg-slate-50/50 p-3 text-center text-xs font-bold text-slate-600 peer-checked:border-emerald-600 peer-checked:bg-emerald-50 peer-checked:text-emerald-700 transition-all flex items-center justify-center gap-1.5 active:scale-95">
-                                    <i data-lucide="check-circle-2" class="w-4 h-4"></i> Terjual
+                                <input type="radio" name="jenisMutasi" value="terjual" onchange="toggleKeteranganLainnya()" class="peer sr-only">
+                                <div class="text-center py-2.5 px-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 peer-checked:bg-emerald-50 peer-checked:border-emerald-500 peer-checked:text-emerald-700 transition">
+                                    Terjual
                                 </div>
                             </label>
                             <label class="cursor-pointer">
-                                <input type="radio" name="jenisMutasi" value="rusak" class="peer sr-only" onchange="toggleKeteranganLainnya()">
-                                <div class="rounded-xl border-2 border-slate-100 bg-slate-50/50 p-3 text-center text-xs font-bold text-slate-600 peer-checked:border-rose-600 peer-checked:bg-rose-50 peer-checked:text-rose-700 transition-all flex items-center justify-center gap-1.5 active:scale-95">
-                                    <i data-lucide="x-circle" class="w-4 h-4"></i> Rusak / Basi
+                                <input type="radio" name="jenisMutasi" value="rusak" onchange="toggleKeteranganLainnya()" class="peer sr-only">
+                                <div class="text-center py-2.5 px-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 peer-checked:bg-rose-50 peer-checked:border-rose-500 peer-checked:text-rose-700 transition">
+                                    Rusak / Basi
                                 </div>
                             </label>
                             <label class="cursor-pointer">
-                                <input type="radio" name="jenisMutasi" value="lainnya" class="peer sr-only" onchange="toggleKeteranganLainnya()">
-                                <div class="rounded-xl border-2 border-slate-100 bg-slate-50/50 p-3 text-center text-xs font-bold text-slate-600 peer-checked:border-amber-600 peer-checked:bg-amber-50 peer-checked:text-amber-700 transition-all flex items-center justify-center gap-1.5 active:scale-95">
-                                    <i data-lucide="more-horizontal" class="w-4 h-4"></i> Lainnya
+                                <input type="radio" name="jenisMutasi" value="lainnya" onchange="toggleKeteranganLainnya()" class="peer sr-only">
+                                <div class="text-center py-2.5 px-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 peer-checked:bg-amber-50 peer-checked:border-amber-500 peer-checked:text-amber-700 transition">
+                                    Lainnya
                                 </div>
                             </label>
                         </div>
                     </div>
 
-                    <!-- Sub-kategori jika memilih "Lainnya" -->
-                    <div id="boxSubLainnya" class="hidden bg-amber-50/70 p-3 rounded-xl border border-amber-200/80">
-                        <label class="block text-xs font-bold text-amber-900 mb-1">Jenis Keperluan Lainnya</label>
-                        <select id="subKategoriLainnya" class="w-full rounded-lg border border-amber-300 bg-white px-3 py-2.5 text-xs font-semibold text-slate-700 focus:outline-none">
-                            <option value="Tester Pelanggan">Tester / Sampel Pelanggan</option>
-                            <option value="Retur Penitip">Retur ke Pembuat / Penitip</option>
-                            <option value="Bonus / Promo">Bonus Pembelian / Promo</option>
-                            <option value="Konsumsi Karyawan">Konsumsi Internal / Karyawan</option>
+                    <div id="boxSubLainnya" class="hidden">
+                        <label for="subKategoriLainnya" class="block text-xs font-bold text-slate-700 mb-1.5">Keterangan Lainnya</label>
+                        <select id="subKategoriLainnya" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-700 focus:border-beppaRed outline-none">
+                            <option value="Tester Pelanggan">Tester Pelanggan</option>
+                            <option value="Retur Penitip">Retur Penitip</option>
+                            <option value="Bonus / Promosi">Bonus / Promosi</option>
+                            <option value="Konsumsi Staf">Konsumsi Staf</option>
                         </select>
                     </div>
 
-                    <!-- Jumlah & Catatan -->
-                    <div class="grid grid-cols-2 gap-3">
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1.5">Jumlah (Pcs)</label>
-                            <input type="number" id="jumlahKue" inputmode="numeric" min="1" placeholder="0" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-base font-extrabold text-slate-800 focus:border-beppaRed focus:ring-2 focus:ring-red-100 outline-none">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1.5">Catatan (Opsional)</label>
-                            <input type="text" id="catatanMutasi" placeholder="Kloter 2..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-beppaRed focus:ring-2 focus:ring-red-100 outline-none">
-                        </div>
+                    <div>
+                        <label for="jumlahKue" class="block text-xs font-bold text-slate-700 mb-1.5">Jumlah (Pcs)</label>
+                        <input type="number" id="jumlahKue" min="1" required placeholder="Contoh: 10" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-bold text-slate-800 focus:border-beppaRed focus:ring-2 focus:ring-red-100 outline-none">
                     </div>
 
-                    <button type="submit" class="w-full min-h-[48px] bg-beppaRed hover:bg-beppaRedDark text-white font-bold py-3.5 px-4 rounded-xl shadow-md shadow-red-600/20 transition-all flex items-center justify-center gap-2 active:scale-[0.98] cursor-pointer mt-2">
+                    <div>
+                        <label for="catatanMutasi" class="block text-xs font-bold text-slate-700 mb-1.5">Catatan <span class="text-slate-400 font-normal">(Opsional)</span></label>
+                        <input type="text" id="catatanMutasi" placeholder="Misal: Kloter pagi, pesanan kantor..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-700 focus:border-beppaRed focus:ring-2 focus:ring-red-100 outline-none">
+                    </div>
+
+                    <button type="submit" class="w-full min-h-[44px] bg-beppaRed hover:bg-beppaRedDark text-white font-bold py-3 px-4 rounded-xl shadow-md shadow-red-600/20 transition flex items-center justify-center gap-2 active:scale-[0.98] cursor-pointer">
                         <i data-lucide="save" class="w-4 h-4"></i>
-                        <span>Simpan ke Rekap</span>
+                        <span>Simpan Mutasi</span>
                     </button>
                 </form>
-            </div>
+            </section>
 
-            <!-- Tabel Rekap Stok Per Jenis Kue (Desktop) & Kartu Stok (Mobile) -->
-            <div id="sectionStok" data-nav-section="sectionStok" class="lg:col-span-8 bg-white rounded-2xl shadow-sm border border-slate-200/90 flex flex-col overflow-hidden scroll-mt-36">
-                <div class="p-4 sm:p-6 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+            <!-- Kolom Kanan: Daftar Stok Kue (Tabel Desktop & Kartu Mobile) -->
+            <section id="sectionStok" data-nav-section="sectionStok" class="lg:col-span-8 bg-white rounded-2xl shadow-sm border border-slate-200/90 overflow-hidden scroll-mt-36">
+                <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
-                        <h2 class="font-bold text-slate-800 text-base">Daftar Rekap Stok Kue</h2>
-                        <p class="text-xs text-slate-500 mt-0.5">Tekan tombol <span class="font-bold text-slate-700">+</span> untuk tambah cepat 1 pcs</p>
+                        <h3 class="font-bold text-slate-800 text-base">Daftar Rekap Stok Kue</h3>
+                        <p id="infoJumlahJenis" class="text-xs text-slate-400 mt-0.5">Menampilkan 0 dari 0 jenis kue</p>
                     </div>
-                    <div class="flex items-center gap-2 w-full sm:w-auto">
+                    <div class="flex flex-wrap items-center gap-2">
                         <div class="relative flex-grow sm:flex-grow-0">
                             <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                            <input type="text" id="cariKue" oninput="renderDashboard()" placeholder="Cari kue atau penitip..." class="min-h-[40px] pl-9 pr-3.5 py-2 text-xs font-medium rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-beppaRed focus:ring-2 focus:ring-red-100 outline-none w-full sm:w-56 transition">
+                            <input type="text" id="cariKue" oninput="renderDashboard()" placeholder="Cari kue..." class="w-full sm:w-44 rounded-xl border border-slate-200 bg-slate-50 pl-9 pr-3 py-2 text-xs font-medium text-slate-700 focus:bg-white focus:border-beppaRed outline-none">
                         </div>
-                        <button type="button" onclick="exportCSV()" title="Unduh Laporan Excel/CSV" class="min-h-[40px] px-3.5 py-2 text-xs font-semibold text-slate-700 hover:text-beppaRed hover:bg-red-50 rounded-xl border border-slate-200 transition flex items-center gap-1.5 shrink-0 cursor-pointer active:scale-95">
-                            <i data-lucide="download" class="w-4 h-4"></i>
-                            <span>CSV</span>
+                        <button type="button" onclick="openModalRekapTeks()" class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer">
+                            <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+                            <span class="hidden sm:inline">Laporan WA</span>
+                        </button>
+                        <button type="button" onclick="exportCSV()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer">
+                            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                            <span class="hidden sm:inline">CSV</span>
+                        </button>
+                        <button type="button" id="btnResetShift" onclick="resetDataHarianConfirm()" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer">
+                            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                            <span class="hidden sm:inline">Reset Mutasi Shift 1</span>
                         </button>
                     </div>
                 </div>
 
-                <!-- TAMPILAN MOBILE: Kartu Stok Kue Interaktif (Muncul di layar < md) -->
-                <div id="mobileStokCards" class="md:hidden divide-y divide-slate-100">
-                    <!-- Kartu mobile dirender via JavaScript -->
-                </div>
+                <!-- Tampilan Kartu Mobile (< md) -->
+                <div id="mobileStokCards" class="md:hidden divide-y divide-slate-100"></div>
 
-                <!-- TAMPILAN DESKTOP / TABLET: Tabel Rekap Stok (Muncul di layar >= md) -->
-                <div class="hidden md:block overflow-x-auto flex-grow">
-                    <table class="w-full text-left border-collapse">
-                        <thead>
-                            <tr class="bg-slate-50 border-b border-slate-200/80 text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
-                                <th class="py-3.5 px-4">Jenis Kue</th>
-                                <th class="py-3.5 px-3 text-right">Harga</th>
-                                <th class="py-3.5 px-2.5 text-center text-blue-600">Masuk</th>
-                                <th class="py-3.5 px-2.5 text-center text-emerald-600">Terjual</th>
-                                <th class="py-3.5 px-2.5 text-center text-rose-600">Rusak</th>
-                                <th class="py-3.5 px-2.5 text-center text-amber-600">Lainnya</th>
-                                <th class="py-3.5 px-3 text-center bg-slate-100/70 text-slate-800">Sisa</th>
-                                <th class="py-3.5 px-4 text-right">Omzet</th>
-                                <th class="py-3.5 px-3 text-center">Aksi</th>
+                <!-- Tampilan Tabel Desktop (>= md) -->
+                <div class="hidden md:block overflow-x-auto">
+                    <table class="w-full text-sm text-left">
+                        <thead class="bg-slate-50 text-slate-600 text-[11px] uppercase tracking-wider font-bold border-b border-slate-200/80">
+                            <tr>
+                                <th class="py-3 px-4">Nama Kue</th>
+                                <th class="py-3 px-3 text-right">Harga</th>
+                                <th class="py-3 px-3 text-center">Masuk</th>
+                                <th class="py-3 px-3 text-center">Terjual</th>
+                                <th class="py-3 px-3 text-center">Rusak</th>
+                                <th class="py-3 px-3 text-center">Lainnya</th>
+                                <th class="py-3 px-3 text-center bg-slate-100/70">Sisa</th>
+                                <th class="py-3 px-4 text-right">Omzet</th>
+                                <th class="py-3 px-3 text-center">Aksi</th>
                             </tr>
                         </thead>
-                        <tbody id="tabelRekapBody" class="divide-y divide-slate-100 text-sm">
-                            <!-- Baris data dirender via JavaScript -->
-                        </tbody>
+                        <tbody id="tabelRekapBody" class="divide-y divide-slate-100"></tbody>
                     </table>
                 </div>
-
-                <!-- Footer Tabel -->
-                <div class="bg-slate-50/80 px-4 sm:px-5 py-3.5 border-t border-slate-200/80 flex flex-wrap items-center justify-between text-xs text-slate-500 gap-2">
-                    <span id="infoJumlahJenis" class="font-medium">Menampilkan 0 jenis kue</span>
-                    <button type="button" onclick="resetDataHarianConfirm()" id="btnResetShift" class="min-h-[38px] text-rose-600 hover:text-rose-700 hover:bg-rose-50 px-3 py-1.5 rounded-xl font-semibold flex items-center gap-1.5 transition cursor-pointer active:scale-95">
-                        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> <span>Reset Mutasi Shift Ini</span>
-                    </button>
-                </div>
-            </div>
-        </section>
+            </section>
+        </div>
 
         <!-- Riwayat Log Aktivitas -->
         <section id="sectionRiwayat" data-nav-section="sectionRiwayat" class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-4 sm:p-6 scroll-mt-36">
@@ -594,59 +531,81 @@
             </div>
             <form onsubmit="handleTambahJenisKue(event)" class="mt-4 space-y-4">
                 <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Kue Tradisional</label>
-                    <input type="text" id="inputNamaKueBaru" placeholder="Contoh: Barongko, Jalangkote, Sikaporo..." required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-beppaRed outline-none">
-                </div>
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Harga Jual (Rp)</label>
-                        <input type="number" id="inputHargaKueBaru" min="500" step="500" placeholder="3000" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-beppaRed outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Stok Awal Masuk (Pcs)</label>
-                        <input type="number" id="inputStokAwalBaru" min="0" value="0" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-beppaRed outline-none">
-                    </div>
+                    <label for="namaKueBaru" class="block text-xs font-bold text-slate-700 mb-1.5">Nama Kue</label>
+                    <input type="text" id="namaKueBaru" required placeholder="Contoh: Kue Lapis, Onde-Onde..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-semibold text-slate-800 focus:border-beppaRed focus:ring-2 focus:ring-red-100 outline-none">
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Masukkan Stok Awal ke Shift</label>
-                    <select id="inputShiftKueBaru" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-700 focus:border-beppaRed outline-none">
-                        <option value="shift1">Shift 1 (Pagi)</option>
-                        <option value="shift2">Shift 2 (Sore)</option>
-                    </select>
+                    <label for="hargaKueBaru" class="block text-xs font-bold text-slate-700 mb-1.5">Harga Jual per Pcs (Rp)</label>
+                    <input type="number" id="hargaKueBaru" min="100" required placeholder="Contoh: 3000" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-semibold text-slate-800 focus:border-beppaRed focus:ring-2 focus:ring-red-100 outline-none">
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Sumber / Pembuat Kue</label>
-                    <input type="text" id="inputSumberKue" placeholder="Produksi Sendiri / Nama Penitip" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-beppaRed outline-none">
+                    <label for="sumberKueBaru" class="block text-xs font-bold text-slate-700 mb-1.5">Sumber / Penitip</label>
+                    <input type="text" id="sumberKueBaru" placeholder="Contoh: Dapur BolaBeppa atau Ibu Siti" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-700 focus:border-beppaRed focus:ring-2 focus:ring-red-100 outline-none">
                 </div>
                 <div class="flex justify-end gap-2 pt-2">
-                    <button type="button" onclick="closeModal('modalTambahKue')" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">Batal</button>
-                    <button type="submit" class="px-5 py-2 rounded-xl text-sm font-bold bg-beppaRed hover:bg-beppaRedDark text-white shadow-md">Tambahkan Kue</button>
+                    <button type="button" onclick="closeModal('modalTambahKue')" class="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition cursor-pointer">Batal</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-beppaRed hover:bg-beppaRedDark text-white shadow-sm transition cursor-pointer">Simpan Kue</button>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- MODAL 2: Laporan Teks untuk WhatsApp -->
-    <div id="modalRekapTeks" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl">
+    <!-- MODAL 2: Laporan Foto (Gambar PNG) & Teks untuk WhatsApp -->
+    <div id="modalRekapTeks" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-3 sm:p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl my-auto">
             <div class="flex items-center justify-between pb-3 border-b border-slate-100">
                 <div class="flex items-center gap-2">
-                    <div class="p-1.5 bg-emerald-100 text-emerald-700 rounded-lg"><i data-lucide="share-2" class="w-4 h-4"></i></div>
-                    <h3 class="font-bold text-lg text-slate-800">Format Laporan Harian (WA)</h3>
+                    <div class="p-1.5 bg-emerald-100 text-emerald-700 rounded-lg"><i data-lucide="image" class="w-4 h-4"></i></div>
+                    <div>
+                        <h3 class="font-bold text-base sm:text-lg text-slate-800 leading-tight">Laporan Rekap Stok (Foto &amp; WA)</h3>
+                        <p class="text-[11px] text-slate-400">Otomatis merangkum seluruh stok kue sesuai shift aktif</p>
+                    </div>
                 </div>
-                <button onclick="closeModal('modalRekapTeks')" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+                <button onclick="closeModal('modalRekapTeks')" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg cursor-pointer">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
-            <div class="mt-4">
-                <textarea id="teksLaporanWA" rows="11" readonly class="w-full rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-xs font-mono text-slate-700 focus:outline-none"></textarea>
-            </div>
-            <div class="flex justify-end gap-2 mt-4">
-                <button onclick="closeModal('modalRekapTeks')" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">Tutup</button>
-                <button onclick="copyLaporanWA()" class="px-5 py-2 rounded-xl text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-md flex items-center gap-2">
-                    <i data-lucide="copy" class="w-4 h-4"></i>
-                    <span>Salin Teks Laporan</span>
+
+            <!-- Tab Mode: Foto PNG vs Teks WA -->
+            <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-xl mt-3.5 mb-3">
+                <button type="button" id="tabLaporanFoto" onclick="switchTabLaporan('foto')" class="py-2 rounded-lg text-xs font-extrabold transition bg-white text-beppaRed shadow-xs flex items-center justify-center gap-1.5 cursor-pointer">
+                    <i data-lucide="image" class="w-3.5 h-3.5"></i>
+                    <span>Foto Laporan (PNG)</span>
                 </button>
+                <button type="button" id="tabLaporanTeks" onclick="switchTabLaporan('teks')" class="py-2 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-800 flex items-center justify-center gap-1.5 cursor-pointer">
+                    <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+                    <span>Teks WhatsApp</span>
+                </button>
+            </div>
+
+            <!-- Konten Tab Foto PNG -->
+            <div id="panelLaporanFoto" class="space-y-3">
+                <div class="bg-slate-100 rounded-xl p-2 sm:p-3 border border-slate-200/80 max-h-[52vh] overflow-auto flex justify-center">
+                    <canvas id="canvasLaporanRekap" class="w-full max-w-[540px] h-auto rounded-lg shadow-sm bg-white"></canvas>
+                </div>
+                <div class="flex flex-wrap justify-end gap-2 pt-1">
+                    <button type="button" onclick="closeModal('modalRekapTeks')" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 cursor-pointer">Tutup</button>
+                    <button type="button" onclick="downloadFotoLaporan()" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 hover:bg-slate-900 text-white shadow-sm flex items-center gap-1.5 cursor-pointer active:scale-95 transition">
+                        <i data-lucide="download" class="w-4 h-4"></i>
+                        <span>Simpan Foto</span>
+                    </button>
+                    <button type="button" onclick="shareFotoLaporanWA()" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-md flex items-center gap-1.5 cursor-pointer active:scale-95 transition">
+                        <i data-lucide="share-2" class="w-4 h-4"></i>
+                        <span>Bagikan ke WA</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Konten Tab Teks WA -->
+            <div id="panelLaporanTeks" class="hidden space-y-3">
+                <textarea id="teksLaporanWA" rows="11" readonly class="w-full rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-xs font-mono text-slate-700 focus:outline-none"></textarea>
+                <div class="flex justify-end gap-2 pt-1">
+                    <button type="button" onclick="closeModal('modalRekapTeks')" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 cursor-pointer">Tutup</button>
+                    <button type="button" onclick="copyLaporanWA()" class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-md flex items-center gap-2 cursor-pointer active:scale-95 transition">
+                        <i data-lucide="copy" class="w-4 h-4"></i>
+                        <span>Salin Teks Laporan</span>
+                    </button>
+                </div>
             </div>
         </div>
     </div>
@@ -692,11 +651,14 @@
                     </div>
                     <div class="flex items-center justify-between">
                         <span class="text-xs text-slate-500">Status Cloud:</span>
-                        <span id="modalSesiStatusCloud" class="text-xs font-bold text-emerald-600">Tersinkronisasi Real-Time</span>
+                        <span id="modalSesiStatusCloud" class="text-xs font-bold text-amber-600 flex items-center gap-1.5">
+                            <span id="authStatusDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                            <span id="authStatusText">Menghubungkan ke server cloud...</span>
+                        </span>
                     </div>
                     <div class="pt-1.5 border-t border-slate-200/70">
-                        <span class="text-[11px] text-slate-400 block">ID Akun Perangkat (User ID):</span>
-                        <span id="modalSesiUserId" class="text-[11px] font-mono text-slate-700 break-all select-all">-</span>
+                        <span class="text-[11px] text-slate-400 block">ID Sesi Perangkat (Cloud Sync):</span>
+                        <span id="modalSesiUserId" class="text-[11px] font-mono text-slate-700 break-all select-all">Menunggu otentikasi...</span>
                     </div>
                 </div>
 
@@ -781,7 +743,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, setDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getFirestore, doc, getDoc, setDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         // Konfigurasi Firebase dari Environment atau Pengaturan Mandiri (GitHub Pages)
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'bolabeppa-e35f0';
@@ -899,12 +861,14 @@
         async function initCloudAuth() {
             const dot = document.getElementById('authStatusDot');
             const text = document.getElementById('authStatusText');
-            const uidDisplay = document.getElementById('displayDeviceUserId');
+            const statusContainer = document.getElementById('modalSesiStatusCloud');
+            const uidDisplay = document.getElementById('modalSesiUserId');
 
             if (!firebaseConfig) {
-                dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-500';
-                text.textContent = 'Siap Offline / Klik "Pengaturan Server Firebase" untuk Cloud';
-                uidDisplay.textContent = 'offline-' + crypto.randomUUID();
+                if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-500';
+                if (text) text.textContent = 'Offline (Atur Server Firebase)';
+                if (statusContainer) statusContainer.className = 'text-xs font-bold text-amber-600 flex items-center gap-1.5';
+                if (uidDisplay) uidDisplay.textContent = 'offline-' + crypto.randomUUID();
                 return;
             }
 
@@ -929,10 +893,10 @@
                 onAuthStateChanged(auth, (user) => {
                     currentFirebaseUser = user;
                     if (user) {
-                        dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500';
-                        text.textContent = `Terhubung ke Cloud (${firebaseConfig.projectId || 'Aktif'})`;
-                        uidDisplay.textContent = user.uid;
-                        document.getElementById('modalSesiUserId').textContent = user.uid;
+                        if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+                        if (text) text.textContent = `Terhubung (${firebaseConfig.projectId || 'Cloud'})`;
+                        if (statusContainer) statusContainer.className = 'text-xs font-bold text-emerald-600 flex items-center gap-1.5';
+                        if (uidDisplay) uidDisplay.textContent = user.uid;
                         if (sesiPetugas) {
                             mulaiSinkronisasiTanggal(dateInput.value);
                             daftarkanSesiOnline();
@@ -941,8 +905,9 @@
                 });
             } catch (err) {
                 console.error('Auth error:', err);
-                dot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500';
-                text.textContent = 'Gagal terhubung ke cloud, cek pengaturan Firebase.';
+                if (dot) dot.className = 'w-2 h-2 rounded-full bg-rose-500';
+                if (text) text.textContent = 'Gagal terhubung ke cloud';
+                if (statusContainer) statusContainer.className = 'text-xs font-bold text-rose-600 flex items-center gap-1.5';
             }
         }
 
@@ -1327,6 +1292,8 @@
             const badgeStatus = document.getElementById('badgeStatusShift');
             const descShift = document.getElementById('deskripsiShiftAktif');
             const aksiHandover = document.getElementById('aksiHandoverContainer');
+            const btnOperShift2 = aksiHandover.querySelector('button[onclick="operStokKeShift2Confirm()"]');
+            const btnOperBesok = document.getElementById('btnOperKeBesok');
             const formMutasi = document.getElementById('formMutasi');
             const infoGabungan = document.getElementById('infoModeGabungan');
             const subJudulForm = document.getElementById('subJudulForm');
@@ -1341,6 +1308,8 @@
                 badgeStatus.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200';
                 descShift.textContent = 'Pencatatan stok masuk pagi, penjualan pagi-siang, dan sisa stok untuk dioper ke Shift 2.';
                 aksiHandover.classList.remove('hidden');
+                if (btnOperShift2) btnOperShift2.classList.remove('hidden');
+                if (btnOperBesok) btnOperBesok.classList.add('hidden');
                 formMutasi.classList.remove('opacity-50', 'pointer-events-none');
                 infoGabungan.classList.add('hidden');
                 subJudulForm.innerHTML = 'Input pada <strong class="text-beppaRed">Shift 1 (Pagi)</strong>';
@@ -1353,7 +1322,9 @@
                 badgeStatus.textContent = 'Shift Sore';
                 badgeStatus.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800 border border-indigo-200';
                 descShift.textContent = 'Menerima operan sisa stok Shift 1, tambahan kloter sore, serta tutup buku akhir hari.';
-                aksiHandover.classList.add('hidden');
+                aksiHandover.classList.remove('hidden');
+                if (btnOperShift2) btnOperShift2.classList.add('hidden');
+                if (btnOperBesok) btnOperBesok.classList.remove('hidden');
                 formMutasi.classList.remove('opacity-50', 'pointer-events-none');
                 infoGabungan.classList.add('hidden');
                 subJudulForm.innerHTML = 'Input pada <strong class="text-indigo-600">Shift 2 (Sore)</strong>';
@@ -1648,20 +1619,18 @@
             // Validasi agar stok keluar tidak melebihi sisa stok di shift aktif
             const sisaSaatIni = hitungSisa(kue, shiftAktif);
             if (tipe !== 'masuk' && jumlah > sisaSaatIni) {
-                showToast(`Stok ${shiftAktif === 'shift1' ? 'Shift 1' : 'Shift 2'} tidak cukup! Sisa ${kue.nama} hanya ${sisaSaatIni} pcs.`, 'error');
+                showToast(`Sisa stok "${kue.nama}" tidak cukup! Sisa saat ini: ${sisaSaatIni} pcs.`, 'error');
                 return;
             }
 
             if (tipe === 'lainnya') {
-                const sub = document.getElementById('subKategoriLainnya').value;
-                catatan = catatan ? `${sub} (${catatan})` : sub;
+                const subKat = document.getElementById('subKategoriLainnya').value;
+                catatan = catatan ? `${subKat} — ${catatan}` : subKat;
             }
 
             kue[shiftAktif][tipe] += jumlah;
 
-            // Catat ke riwayat
-            const now = new Date();
-            const waktu = now.toTimeString().slice(0, 5);
+            const waktu = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
             riwayatLog.unshift({
                 waktu,
                 shift: shiftAktif,
@@ -1676,31 +1645,32 @@
             document.getElementById('catatanMutasi').value = '';
             renderDashboard();
             simpanKeCloud();
-            showToast(`Berhasil mencatat ${jumlah} pcs ${kue.nama} di ${shiftAktif === 'shift1' ? 'Shift 1' : 'Shift 2'}`, 'success');
+            showToast(`Berhasil mencatat ${jumlah} pcs "${kue.nama}" (${tipe}).`, 'success');
         }
 
-        // Tombol cepat +1 langsung di tabel pada Shift Aktif
+        // Tambah Cepat (+1) dari Kartu Mobile atau Tabel Desktop
         function quickAdjust(kueId, tipe, delta) {
-            if (shiftAktif === 'semua') return;
-
+            if (shiftAktif === 'semua') {
+                showToast('Pilih Shift 1 atau Shift 2 untuk mengubah stok.', 'error');
+                return;
+            }
             const kue = daftarKue.find(k => k.id === kueId);
             if (!kue) return;
 
-            const sisaSaatIni = hitungSisa(kue, shiftAktif);
-            if (tipe !== 'masuk' && delta > sisaSaatIni) {
-                showToast(`Sisa stok ${kue.nama} di shift ini sudah habis (0 pcs)!`, 'error');
+            if (tipe !== 'masuk' && hitungSisa(kue, shiftAktif) < delta) {
+                showToast(`Sisa stok "${kue.nama}" habis (0 pcs).`, 'error');
                 return;
             }
 
             kue[shiftAktif][tipe] += delta;
-            const now = new Date();
+            const waktu = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
             riwayatLog.unshift({
-                waktu: now.toTimeString().slice(0, 5),
+                waktu,
                 shift: shiftAktif,
                 tipe,
                 kue: kue.nama,
                 jumlah: delta,
-                catatan: 'Input cepat tabel',
+                catatan: 'Tambah cepat (+1)',
                 petugas: sesiPetugas ? sesiPetugas.nama : 'Kasir'
             });
 
@@ -1708,103 +1678,454 @@
             simpanKeCloud();
         }
 
-        // Fitur Handover: Oper Sisa Stok dari Shift 1 ke Shift 2
+        // Oper Sisa Stok dari Shift 1 ke Shift 2 (Handover)
         function operStokKeShift2Confirm() {
-            let totalOper = 0;
+            let totalSisaS1 = 0;
             daftarKue.forEach(k => {
-                const sisaS1 = hitungSisa(k, 'shift1');
-                if (sisaS1 > 0) totalOper += sisaS1;
+                const sisa = hitungSisa(k, 'shift1');
+                if (sisa > 0) totalSisaS1 += sisa;
             });
 
-            if (totalOper === 0) {
+            if (totalSisaS1 === 0) {
                 showToast('Tidak ada sisa stok di Shift 1 untuk dioper ke Shift 2.', 'error');
                 return;
             }
 
             showKonfirmasi(
                 'Oper Sisa Stok ke Shift 2?',
-                `Sebanyak ${totalOper} pcs sisa kue dari Shift 1 akan otomatis ditambahkan sebagai "Kue Masuk" di Shift 2.`,
+                `Sebanyak ${totalSisaS1} pcs sisa stok Shift 1 akan dipindahkan menjadi Kue Masuk di Shift 2.`,
                 () => {
-                    const waktu = new Date().toTimeString().slice(0, 5);
+                    const waktu = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
                     daftarKue.forEach(k => {
-                        const sisaS1 = hitungSisa(k, 'shift1');
-                        if (sisaS1 > 0) {
-                            k.shift2.masuk += sisaS1;
+                        const sisa = hitungSisa(k, 'shift1');
+                        if (sisa > 0) {
+                            k.shift2.masuk += sisa;
                             riwayatLog.unshift({
                                 waktu,
                                 shift: 'shift2',
                                 tipe: 'masuk',
                                 kue: k.nama,
-                                jumlah: sisaS1,
+                                jumlah: sisa,
                                 catatan: 'Operan sisa stok Shift 1',
                                 petugas: sesiPetugas ? sesiPetugas.nama : 'Kasir'
                             });
                         }
                     });
-                    gantiShift('shift2');
+                    renderDashboard();
                     simpanKeCloud();
-                    showToast(`Berhasil mengoper ${totalOper} pcs sisa kue ke Shift 2!`, 'success');
+                    gantiShift('shift2');
+                    showToast(`Berhasil mengoper ${totalSisaS1} pcs sisa stok ke Shift 2!`, 'success');
                 }
             );
         }
 
-        // Tambah Jenis Kue Baru
-        function handleTambahJenisKue(e) {
-            e.preventDefault();
-            const nama = document.getElementById('inputNamaKueBaru').value.trim();
-            const harga = parseInt(document.getElementById('inputHargaKueBaru').value, 10);
-            const stokAwal = parseInt(document.getElementById('inputStokAwalBaru').value, 10) || 0;
-            const targetShift = document.getElementById('inputShiftKueBaru').value;
-            const sumber = document.getElementById('inputSumberKue').value.trim() || 'Dapur BolaBeppa';
-
-            if (!nama || isNaN(harga)) return;
-
-            const newId = 'k_' + Date.now();
-            daftarKue.push({
-                id: newId,
-                nama,
-                harga,
-                sumber,
-                shift1: { masuk: targetShift === 'shift1' ? stokAwal : 0, terjual: 0, rusak: 0, lainnya: 0 },
-                shift2: { masuk: targetShift === 'shift2' ? stokAwal : 0, terjual: 0, rusak: 0, lainnya: 0 }
+        // Oper Sisa Stok dari Shift 2 Hari Ini ke Shift 1 Besok
+        function operStokShift2KeBesokConfirm() {
+            let totalSisaS2 = 0;
+            daftarKue.forEach(k => {
+                const sisa = hitungSisa(k, 'shift2');
+                if (sisa > 0) totalSisaS2 += sisa;
             });
 
-            if (stokAwal > 0) {
-                riwayatLog.unshift({
-                    waktu: new Date().toTimeString().slice(0, 5),
-                    shift: targetShift,
-                    tipe: 'masuk',
-                    kue: nama,
-                    jumlah: stokAwal,
-                    catatan: 'Stok awal kue baru',
-                    petugas: sesiPetugas ? sesiPetugas.nama : 'Kasir'
-                });
+            if (totalSisaS2 === 0) {
+                showToast('Tidak ada sisa stok di Shift 2 untuk dioper ke besok.', 'error');
+                return;
             }
 
-            e.target.reset();
-            closeModal('modalTambahKue');
-            renderDashboard();
-            simpanKeCloud();
-            showToast(`Kue "${nama}" berhasil ditambahkan!`, 'success');
+            const tglSekarang = new Date(dateInput.value + 'T00:00:00');
+            tglSekarang.setDate(tglSekarang.getDate() + 1);
+            const tglBesok = new Date(tglSekarang.getTime() - (tglSekarang.getTimezoneOffset() * 60000))
+                .toISOString()
+                .split('T')[0];
+
+            showKonfirmasi(
+                'Oper Sisa Stok ke Shift 1 Besok?',
+                `Sebanyak ${totalSisaS2} pcs sisa stok Shift 2 akan ditambahkan ke Kue Masuk Shift 1 tanggal ${tglBesok}.`,
+                async () => {
+                    const waktu = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+                    const daftarKueBesok = daftarKue.map(k => ({
+                        id: k.id,
+                        nama: k.nama,
+                        harga: k.harga,
+                        sumber: k.sumber || 'Dapur BolaBeppa',
+                        shift1: { masuk: Math.max(0, hitungSisa(k, 'shift2')), terjual: 0, rusak: 0, lainnya: 0 },
+                        shift2: { masuk: 0, terjual: 0, rusak: 0, lainnya: 0 }
+                    }));
+
+                    const logBesok = daftarKue
+                        .filter(k => hitungSisa(k, 'shift2') > 0)
+                        .map(k => ({
+                            waktu,
+                            shift: 'shift1',
+                            tipe: 'masuk',
+                            kue: k.nama,
+                            jumlah: hitungSisa(k, 'shift2'),
+                            catatan: `Operan dari Shift 2 (${dateInput.value})`,
+                            petugas: sesiPetugas ? sesiPetugas.nama : 'Kasir'
+                        }));
+
+                    if (db && currentFirebaseUser) {
+                        try {
+                            const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'rekap_harian', tglBesok);
+                            const existingSnap = await getDoc(docRef);
+                            if (existingSnap.exists()) {
+                                const existing = existingSnap.data();
+                                const mergedKue = Array.isArray(existing.daftarKue) ? [...existing.daftarKue] : [];
+                                daftarKue.forEach(k => {
+                                    const sisa = hitungSisa(k, 'shift2');
+                                    if (sisa <= 0) return;
+                                    const found = mergedKue.find(m => m.id === k.id);
+                                    if (found) {
+                                        found.shift1.masuk += sisa;
+                                    } else {
+                                        mergedKue.push({
+                                            id: k.id,
+                                            nama: k.nama,
+                                            harga: k.harga,
+                                            sumber: k.sumber || 'Dapur BolaBeppa',
+                                            shift1: { masuk: sisa, terjual: 0, rusak: 0, lainnya: 0 },
+                                            shift2: { masuk: 0, terjual: 0, rusak: 0, lainnya: 0 }
+                                        });
+                                    }
+                                });
+                                const mergedLog = [...logBesok, ...(Array.isArray(existing.riwayatLog) ? existing.riwayatLog : [])];
+                                await setDoc(docRef, {
+                                    tanggal: tglBesok,
+                                    daftarKue: mergedKue,
+                                    riwayatLog: mergedLog,
+                                    updatedBy: sesiPetugas ? `${sesiPetugas.nama} (${sesiPetugas.peran})` : 'Kasir',
+                                    updatedByUid: currentFirebaseUser.uid,
+                                    updatedAt: Date.now()
+                                });
+                            } else {
+                                await setDoc(docRef, {
+                                    tanggal: tglBesok,
+                                    daftarKue: daftarKueBesok,
+                                    riwayatLog: logBesok,
+                                    updatedBy: sesiPetugas ? `${sesiPetugas.nama} (${sesiPetugas.peran})` : 'Kasir',
+                                    updatedByUid: currentFirebaseUser.uid,
+                                    updatedAt: Date.now()
+                                });
+                            }
+                            showToast(`Sisa stok (${totalSisaS2} pcs) berhasil dioper ke Shift 1 tanggal ${tglBesok}!`, 'success');
+                        } catch (err) {
+                            console.error('Gagal oper stok ke besok:', err);
+                            showToast('Gagal mengoper stok ke besok di server cloud.', 'error');
+                        }
+                    } else {
+                        showToast('Mode offline: hubungkan ke server cloud untuk menyimpan operan ke tanggal besok.', 'error');
+                    }
+                }
+            );
         }
 
-        // Modal Helpers
+        // Modal Tambah Jenis Kue Baru & Tutup Modal
         function openModalTambahKue() {
-            if (shiftAktif === 'shift1' || shiftAktif === 'shift2') {
-                document.getElementById('inputShiftKueBaru').value = shiftAktif;
-            }
             const modal = document.getElementById('modalTambahKue');
+            if (!modal) return;
             modal.classList.remove('hidden');
             modal.classList.add('flex');
         }
 
-        function closeModal(id) {
-            const modal = document.getElementById(id);
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (!modal) return;
             modal.classList.add('hidden');
             modal.classList.remove('flex');
         }
 
-        // Generate Laporan Teks WA (Mencakup rincian per shift atau total harian)
+        function handleTambahJenisKue(e) {
+            e.preventDefault();
+            const nama = document.getElementById('namaKueBaru').value.trim();
+            const harga = parseInt(document.getElementById('hargaKueBaru').value, 10);
+            const sumber = document.getElementById('sumberKueBaru').value.trim() || 'Dapur BolaBeppa';
+
+            if (!nama || isNaN(harga) || harga <= 0) return;
+
+            daftarKue.push({
+                id: 'k_' + Date.now(),
+                nama,
+                harga,
+                sumber,
+                shift1: { masuk: 0, terjual: 0, rusak: 0, lainnya: 0 },
+                shift2: { masuk: 0, terjual: 0, rusak: 0, lainnya: 0 }
+            });
+
+            document.getElementById('namaKueBaru').value = '';
+            document.getElementById('hargaKueBaru').value = '';
+            document.getElementById('sumberKueBaru').value = '';
+            closeModal('modalTambahKue');
+            renderDashboard();
+            simpanKeCloud();
+            showToast(`Jenis kue "${nama}" berhasil ditambahkan!`, 'success');
+        }
+
+        // Generate Laporan Foto (Canvas PNG) & Teks WA
+        function switchTabLaporan(mode) {
+            const tabFoto = document.getElementById('tabLaporanFoto');
+            const tabTeks = document.getElementById('tabLaporanTeks');
+            const panelFoto = document.getElementById('panelLaporanFoto');
+            const panelTeks = document.getElementById('panelLaporanTeks');
+
+            if (mode === 'foto') {
+                tabFoto.className = 'py-2 rounded-lg text-xs font-extrabold transition bg-white text-beppaRed shadow-xs flex items-center justify-center gap-1.5 cursor-pointer';
+                tabTeks.className = 'py-2 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-800 flex items-center justify-center gap-1.5 cursor-pointer';
+                panelFoto.classList.remove('hidden');
+                panelTeks.classList.add('hidden');
+            } else {
+                tabTeks.className = 'py-2 rounded-lg text-xs font-extrabold transition bg-white text-beppaRed shadow-xs flex items-center justify-center gap-1.5 cursor-pointer';
+                tabFoto.className = 'py-2 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-800 flex items-center justify-center gap-1.5 cursor-pointer';
+                panelTeks.classList.remove('hidden');
+                panelFoto.classList.add('hidden');
+            }
+        }
+
+        function renderFotoLaporanCanvas() {
+            const canvas = document.getElementById('canvasLaporanRekap');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+
+            const tanggal = document.getElementById('tanggalRekap').value;
+            const labelShift = shiftAktif === 'shift1'
+                ? 'SHIFT 1 (PAGI)'
+                : (shiftAktif === 'shift2' ? 'SHIFT 2 (SORE)' : 'TOTAL HARIAN (SHIFT 1 & 2)');
+            const namaPetugas = sesiPetugas ? `${sesiPetugas.nama} (${sesiPetugas.peran})` : 'Kasir BolaBeppa';
+
+            let totalMasuk = 0, totalTerjual = 0, totalRusak = 0, totalLainnya = 0, totalSisa = 0, totalOmzet = 0;
+            daftarKue.forEach(k => {
+                const d = getMutasiKue(k, shiftAktif);
+                const s = hitungSisa(k, shiftAktif);
+                totalMasuk += d.masuk;
+                totalTerjual += d.terjual;
+                totalRusak += d.rusak;
+                totalLainnya += d.lainnya;
+                totalSisa += s;
+                totalOmzet += (d.terjual * k.harga);
+            });
+
+            // Ukuran dinamis berdasarkan jumlah baris kue (tajam 2x scale)
+            const W = 900;
+            const rowH = 54;
+            const headerH = 260;
+            const tableHeaderH = 48;
+            const tableH = Math.max(1, daftarKue.length) * rowH;
+            const footerH = 120;
+            const H = headerH + tableHeaderH + tableH + footerH;
+
+            canvas.width = W;
+            canvas.height = H;
+
+            // Latar putih bersih
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, W, H);
+
+            // Header bar merah-kuning khas BolaBeppa
+            const grad = ctx.createLinearGradient(0, 0, W, 0);
+            grad.addColorStop(0, '#DC2626');
+            grad.addColorStop(0.5, '#FACC15');
+            grad.addColorStop(1, '#DC2626');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, W, 10);
+
+            // Logo lingkaran merah sederhana di header foto
+            ctx.beginPath();
+            ctx.arc(68, 72, 34, 0, Math.PI * 2);
+            ctx.fillStyle = '#DC2626';
+            ctx.fill();
+            ctx.fillStyle = '#FACC15';
+            ctx.font = 'bold 20px "Fredoka", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('BB', 68, 73);
+
+            // Judul & Info Toko
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'alphabetic';
+            ctx.fillStyle = '#0F172A';
+            ctx.font = 'bold 34px "Fredoka", "Inter", sans-serif';
+            ctx.fillText('BolaBeppa', 118, 68);
+
+            ctx.fillStyle = '#64748B';
+            ctx.font = '600 16px "Inter", sans-serif';
+            ctx.fillText(`Laporan Rekap Stok • ${labelShift}`, 118, 95);
+
+            // Info Tanggal & Petugas di sisi kanan
+            ctx.textAlign = 'right';
+            ctx.fillStyle = '#0F172A';
+            ctx.font = 'bold 18px "Inter", sans-serif';
+            ctx.fillText(tanggal, W - 36, 65);
+            ctx.fillStyle = '#64748B';
+            ctx.font = '500 14px "Inter", sans-serif';
+            ctx.fillText(`Petugas: ${namaPetugas}`, W - 36, 90);
+
+            // Kartu Ringkasan 5 Kolom
+            const cards = [
+                { label: 'MASUK', val: `${totalMasuk}`, bg: '#EFF6FF', border: '#BFDBFE', color: '#1D4ED8' },
+                { label: 'TERJUAL', val: `${totalTerjual}`, bg: '#ECFDF5', border: '#A7F3D0', color: '#047857' },
+                { label: 'RUSAK', val: `${totalRusak}`, bg: '#FFF1F2', border: '#FECDD3', color: '#BE123C' },
+                { label: 'LAINNYA', val: `${totalLainnya}`, bg: '#FFFBEB', border: '#FDE68A', color: '#B45309' },
+                { label: 'SISA STOK', val: `${totalSisa} pcs`, bg: '#0F172A', border: '#0F172A', color: '#FACC15', isDark: true }
+            ];
+            const cardGap = 14;
+            const cardW = (W - 72 - (cardGap * 4)) / 5;
+            const cardY = 132;
+            const cardH = 92;
+
+            cards.forEach((c, i) => {
+                const x = 36 + i * (cardW + cardGap);
+                ctx.fillStyle = c.bg;
+                ctx.strokeStyle = c.border;
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(x, cardY, cardW, cardH, 14);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'left';
+                ctx.fillStyle = c.isDark ? '#CBD5E1' : '#64748B';
+                ctx.font = 'bold 12px "Inter", sans-serif';
+                ctx.fillText(c.label, x + 14, cardY + 28);
+
+                ctx.fillStyle = c.color;
+                ctx.font = 'bold 26px "Inter", sans-serif';
+                ctx.fillText(c.val, x + 14, cardY + 68);
+            });
+
+            // Header Tabel
+            const tY = headerH;
+            ctx.fillStyle = '#F1F5F9';
+            ctx.fillRect(36, tY, W - 72, tableHeaderH);
+
+            const cols = [
+                { label: 'NAMA KUE', x: 52, align: 'left' },
+                { label: 'HARGA', x: 350, align: 'right' },
+                { label: 'MASUK', x: 435, align: 'center' },
+                { label: 'JUAL', x: 515, align: 'center' },
+                { label: 'RUSAK', x: 595, align: 'center' },
+                { label: 'LAIN', x: 675, align: 'center' },
+                { label: 'SISA', x: 750, align: 'center' },
+                { label: 'OMZET', x: W - 52, align: 'right' }
+            ];
+
+            ctx.fillStyle = '#475569';
+            ctx.font = 'bold 13px "Inter", sans-serif';
+            cols.forEach(col => {
+                ctx.textAlign = col.align;
+                ctx.fillText(col.label, col.x, tY + 29);
+            });
+
+            // Baris Data Kue
+            daftarKue.forEach((k, idx) => {
+                const y = tY + tableHeaderH + idx * rowH;
+                const d = getMutasiKue(k, shiftAktif);
+                const sisa = hitungSisa(k, shiftAktif);
+                const omzet = d.terjual * k.harga;
+
+                ctx.fillStyle = idx % 2 === 0 ? '#FFFFFF' : '#F8FAFC';
+                ctx.fillRect(36, y, W - 72, rowH);
+
+                ctx.strokeStyle = '#E2E8F0';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(36, y + rowH);
+                ctx.lineTo(W - 36, y + rowH);
+                ctx.stroke();
+
+                ctx.textAlign = 'left';
+                ctx.fillStyle = '#0F172A';
+                ctx.font = 'bold 15px "Inter", sans-serif';
+                ctx.fillText(k.nama.length > 26 ? k.nama.slice(0, 25) + '…' : k.nama, 52, y + 24);
+                ctx.fillStyle = '#64748B';
+                ctx.font = '500 12px "Inter", sans-serif';
+                ctx.fillText(k.sumber || 'Dapur BolaBeppa', 52, y + 42);
+
+                ctx.textAlign = 'right';
+                ctx.fillStyle = '#475569';
+                ctx.font = '600 14px "Inter", sans-serif';
+                ctx.fillText(formatRupiah(k.harga), 350, y + 32);
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#1D4ED8';
+                ctx.font = 'bold 15px "Inter", sans-serif';
+                ctx.fillText(String(d.masuk), 435, y + 32);
+
+                ctx.fillStyle = '#047857';
+                ctx.fillText(String(d.terjual), 515, y + 32);
+
+                ctx.fillStyle = '#BE123C';
+                ctx.fillText(String(d.rusak), 595, y + 32);
+
+                ctx.fillStyle = '#B45309';
+                ctx.fillText(String(d.lainnya), 675, y + 32);
+
+                ctx.fillStyle = sisa <= 0 ? '#BE123C' : '#0F172A';
+                ctx.fillText(String(sisa), 750, y + 32);
+
+                ctx.textAlign = 'right';
+                ctx.fillStyle = '#047857';
+                ctx.font = 'bold 14px "Inter", sans-serif';
+                ctx.fillText(formatRupiah(omzet), W - 52, y + 32);
+            });
+
+            // Footer Total Omzet
+            const fY = tY + tableHeaderH + tableH + 22;
+            ctx.fillStyle = '#0F172A';
+            ctx.beginPath();
+            ctx.roundRect(36, fY, W - 72, 66, 14);
+            ctx.fill();
+
+            ctx.textAlign = 'left';
+            ctx.fillStyle = '#CBD5E1';
+            ctx.font = '600 14px "Inter", sans-serif';
+            ctx.fillText(`Dicetak otomatis pada ${new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })} WITA`, 56, fY + 38);
+
+            ctx.textAlign = 'right';
+            ctx.fillStyle = '#FACC15';
+            ctx.font = 'bold 24px "Inter", sans-serif';
+            ctx.fillText(`TOTAL OMZET: ${formatRupiah(totalOmzet)}`, W - 56, fY + 41);
+        }
+
+        function downloadFotoLaporan() {
+            const canvas = document.getElementById('canvasLaporanRekap');
+            if (!canvas) return;
+            const tanggal = document.getElementById('tanggalRekap').value;
+            const link = document.createElement('a');
+            link.download = `Rekap_BolaBeppa_${shiftAktif}_${tanggal}.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+            showToast('Foto laporan PNG berhasil disimpan!', 'success');
+        }
+
+        async function shareFotoLaporanWA() {
+            const canvas = document.getElementById('canvasLaporanRekap');
+            if (!canvas) return;
+            const tanggal = document.getElementById('tanggalRekap').value;
+            const labelShift = shiftAktif === 'shift1' ? 'Shift 1' : (shiftAktif === 'shift2' ? 'Shift 2' : 'Total Harian');
+
+            canvas.toBlob(async (blob) => {
+                if (!blob) return;
+                const file = new File([blob], `Rekap_BolaBeppa_${shiftAktif}_${tanggal}.png`, { type: 'image/png' });
+
+                if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                    try {
+                        await navigator.share({
+                            title: `Rekap Stok BolaBeppa - ${labelShift}`,
+                            text: `Rekap Stok BolaBeppa (${labelShift}) - ${tanggal}`,
+                            files: [file]
+                        });
+                        showToast('Berhasil membagikan foto laporan!', 'success');
+                    } catch (err) {
+                        if (err.name !== 'AbortError') {
+                            downloadFotoLaporan();
+                        }
+                    }
+                } else {
+                    downloadFotoLaporan();
+                    showToast('Browser tidak mendukung kirim foto langsung. Foto sudah diunduh, silakan kirim ke WA!', 'success');
+                }
+            }, 'image/png');
+        }
+
         function openModalRekapTeks() {
             const tanggal = document.getElementById('tanggalRekap').value;
             const labelShift = shiftAktif === 'shift1'
@@ -1838,9 +2159,13 @@
             teks += `*Total Omzet  : ${formatRupiah(totalOmzet)}*`;
 
             document.getElementById('teksLaporanWA').value = teks;
+            switchTabLaporan('foto');
+            renderFotoLaporanCanvas();
+
             const modal = document.getElementById('modalRekapTeks');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
+            lucide.createIcons();
         }
 
         // Salin Teks ke Clipboard menggunakan execCommand (kompatibel dengan iFrame)
@@ -1976,10 +2301,14 @@
             handleTambahMutasi,
             quickAdjust,
             operStokKeShift2Confirm,
+            operStokShift2KeBesokConfirm,
             handleTambahJenisKue,
             openModalTambahKue,
             closeModal,
             openModalRekapTeks,
+            switchTabLaporan,
+            downloadFotoLaporan,
+            shareFotoLaporanWA,
             copyLaporanWA,
             exportCSV,
             hapusJenisKueConfirm,
