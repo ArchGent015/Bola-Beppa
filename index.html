@@ -36,6 +36,13 @@
         }
     </script>
     <style>
+        /* Cegah zoom/geser horizontal otomatis di HP (iOS Safari & Android Chrome) */
+        html, body {
+            max-width: 100%;
+            overflow-x: hidden;
+            -webkit-text-size-adjust: 100%;
+            text-size-adjust: 100%;
+        }
         /* Efek stroke/outline hitam yang lebih halus pada tulisan BolaBeppa */
         .logo-text-outline {
             -webkit-text-stroke: 1.5px #1E293B;
@@ -67,9 +74,22 @@
             touch-action: manipulation;
         }
         /* Mencegah auto-zoom di HP (iOS Safari / Android) saat mengetik */
-        @media screen and (max-width: 768px) {
-            input, select, textarea {
-                font-size: 16px !important;
+        input[type="text"],
+        input[type="number"],
+        input[type="password"],
+        input[type="date"],
+        select,
+        textarea {
+            font-size: 16px !important;
+        }
+        @media screen and (min-width: 1024px) {
+            input[type="text"],
+            input[type="number"],
+            input[type="password"],
+            input[type="date"],
+            select,
+            textarea {
+                font-size: 0.875rem !important;
             }
         }
     </style>
