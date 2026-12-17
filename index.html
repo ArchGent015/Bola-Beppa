@@ -398,6 +398,7 @@
                     <div id="boxSubLainnya" class="hidden">
                         <label for="subKategoriLainnya" class="block text-xs font-bold text-slate-700 mb-1.5">Keterangan Lainnya</label>
                         <select id="subKategoriLainnya" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-700 focus:border-beppaRed outline-none">
+                            <option value="Dipotong (Kue Utuh)">Dipotong (Kue Utuh)</option>
                             <option value="Tester Pelanggan">Tester Pelanggan</option>
                             <option value="Retur Penitip">Retur Penitip</option>
                             <option value="Bonus / Promosi">Bonus / Promosi</option>
@@ -1380,7 +1381,12 @@
             const currentSelected = selectKue.value;
             selectKue.innerHTML = '';
 
-            daftarKue.forEach(kue => {
+            // Urutkan daftar kue secara alfabetis A-Z
+            const sortedDaftarKue = [...daftarKue].sort((a, b) =>
+                a.nama.localeCompare(b.nama, 'id', { sensitivity: 'base' })
+            );
+
+            sortedDaftarKue.forEach(kue => {
                 const sisa = hitungSisa(kue, shiftAktif);
                 const opt = document.createElement('option');
                 opt.value = kue.id;
@@ -1392,9 +1398,9 @@
                 selectKue.value = currentSelected;
             }
 
-            // Filter pencarian
+            // Filter pencarian (tetap terurut A-Z)
             const keyword = document.getElementById('cariKue').value.toLowerCase();
-            const filteredKue = daftarKue.filter(k =>
+            const filteredKue = sortedDaftarKue.filter(k =>
                 k.nama.toLowerCase().includes(keyword) ||
                 (k.sumber && k.sumber.toLowerCase().includes(keyword))
             );
@@ -2040,8 +2046,11 @@
                 ctx.fillText(col.label, col.x, tY + 29);
             });
 
-            // Baris Data Kue
-            daftarKue.forEach((k, idx) => {
+            // Baris Data Kue (terurut A-Z)
+            const sortedDaftarKue = [...daftarKue].sort((a, b) =>
+                a.nama.localeCompare(b.nama, 'id', { sensitivity: 'base' })
+            );
+            sortedDaftarKue.forEach((k, idx) => {
                 const y = tY + tableHeaderH + idx * rowH;
                 const d = getMutasiKue(k, shiftAktif);
                 const sisa = hitungSisa(k, shiftAktif);
@@ -2166,7 +2175,10 @@
             teks += `Tanggal: ${tanggal}\n`;
             teks += `----------------------------------\n`;
 
-            daftarKue.forEach((k, idx) => {
+            const sortedDaftarKue = [...daftarKue].sort((a, b) =>
+                a.nama.localeCompare(b.nama, 'id', { sensitivity: 'base' })
+            );
+            sortedDaftarKue.forEach((k, idx) => {
                 const data = getMutasiKue(k, shiftAktif);
                 const sisa = hitungSisa(k, shiftAktif);
                 const omzet = data.terjual * k.harga;
