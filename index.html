@@ -279,7 +279,7 @@
                     </div>
                 </div>
                 <div id="aksiHandoverContainer" class="flex items-center gap-2 w-full sm:w-auto justify-end">
-                    <button type="button" onclick="operStokKeShift2Confirm()" class="w-full sm:w-auto min-h-[44px] bg-slate-900 hover:bg-slate-800 text-beppaYellow font-bold text-xs px-4 py-2.5 rounded-xl shadow-sm transition-all flex items-center justify-center gap-2 active:scale-95 cursor-pointer">
+                    <button type="button" onclick="operStokKeShift2Confirm()" id="btnOperKeShift2" class="w-full sm:w-auto min-h-[44px] bg-slate-900 hover:bg-slate-800 text-beppaYellow font-bold text-xs px-4 py-2.5 rounded-xl shadow-sm transition-all flex items-center justify-center gap-2 active:scale-95 cursor-pointer">
                         <i data-lucide="arrow-right-circle" class="w-4 h-4"></i>
                         <span>Oper Sisa Stok ke Shift 2</span>
                     </button>
@@ -883,6 +883,8 @@
 
         let daftarKue = getDefaultDaftarKue();
         let riwayatLog = getDefaultRiwayatLog();
+        let sudahOperShift2 = false;
+        let sudahOperBesok = false;
 
         // Inisialisasi Autentikasi Firebase Cloud
         async function initCloudAuth() {
@@ -1022,6 +1024,8 @@
                     tanggal,
                     daftarKue,
                     riwayatLog,
+                    sudahOperShift2,
+                    sudahOperBesok,
                     updatedBy: sesiPetugas ? `${sesiPetugas.nama} (${sesiPetugas.peran})` : 'Kasir',
                     updatedByUid: currentFirebaseUser.uid,
                     updatedAt: Date.now()
@@ -1052,6 +1056,9 @@
                     isApplyingRemoteUpdate = true;
                     daftarKue = Array.isArray(data.daftarKue) ? data.daftarKue : [];
                     riwayatLog = Array.isArray(data.riwayatLog) ? data.riwayatLog : [];
+                    sudahOperShift2 = Boolean(data.sudahOperShift2);
+                    sudahOperBesok = Boolean(data.sudahOperBesok);
+                    updateTombolHandover();
                     renderDashboard();
                     isApplyingRemoteUpdate = false;
                 } else {
@@ -1062,6 +1069,9 @@
                         shift2: { masuk: 0, terjual: 0, rusak: 0, lainnya: 0 }
                     }));
                     riwayatLog = tanggal === today ? getDefaultRiwayatLog() : [];
+                    sudahOperShift2 = false;
+                    sudahOperBesok = false;
+                    updateTombolHandover();
                     renderDashboard();
                     simpanKeCloud();
                 }
@@ -1319,7 +1329,7 @@
             const badgeStatus = document.getElementById('badgeStatusShift');
             const descShift = document.getElementById('deskripsiShiftAktif');
             const aksiHandover = document.getElementById('aksiHandoverContainer');
-            const btnOperShift2 = aksiHandover.querySelector('button[onclick="operStokKeShift2Confirm()"]');
+            const btnOperShift2 = document.getElementById('btnOperKeShift2');
             const btnOperBesok = document.getElementById('btnOperKeBesok');
             const formMutasi = document.getElementById('formMutasi');
             const infoGabungan = document.getElementById('infoModeGabungan');
@@ -1372,261 +1382,37 @@
                 judulLog.textContent = 'Semua Riwayat Aktivitas Hari Ini';
             }
 
+            updateTombolHandover();
             renderDashboard();
         }
 
-        // Render Dropdown Pilihan Kue & Tabel Utama
-        function renderDashboard() {
-            const selectKue = document.getElementById('pilihKue');
-            const currentSelected = selectKue.value;
-            selectKue.innerHTML = '';
+        // Perbarui tampilan tombol Oper Stok agar terkunci otomatis setelah 1x klik
+        function updateTombolHandover() {
+            const btnS2 = document.getElementById('btnOperKeShift2');
+            const btnBesok = document.getElementById('btnOperKeBesok');
 
-            // Urutkan daftar kue secara alfabetis A-Z
-            const sortedDaftarKue = [...daftarKue].sort((a, b) =>
-                a.nama.localeCompare(b.nama, 'id', { sensitivity: 'base' })
-            );
-
-            sortedDaftarKue.forEach(kue => {
-                const sisa = hitungSisa(kue, shiftAktif);
-                const opt = document.createElement('option');
-                opt.value = kue.id;
-                opt.textContent = `${kue.nama} (Sisa: ${sisa} pcs)`;
-                selectKue.appendChild(opt);
-            });
-
-            if (currentSelected && daftarKue.some(k => k.id === currentSelected)) {
-                selectKue.value = currentSelected;
+            if (btnS2) {
+                if (sudahOperShift2) {
+                    btnS2.disabled = true;
+                    btnS2.className = 'w-full sm:w-auto min-h-[44px] bg-emerald-100 text-emerald-700 border border-emerald-300 font-bold text-xs px-4 py-2.5 rounded-xl flex items-center justify-center gap-2 cursor-not-allowed opacity-90';
+                    btnS2.innerHTML = '<i data-lucide="check-circle-2" class="w-4 h-4"></i><span>Sudah Dioper ke Shift 2</span>';
+                } else {
+                    btnS2.disabled = false;
+                    btnS2.className = 'w-full sm:w-auto min-h-[44px] bg-slate-900 hover:bg-slate-800 text-beppaYellow font-bold text-xs px-4 py-2.5 rounded-xl shadow-sm transition-all flex items-center justify-center gap-2 active:scale-95 cursor-pointer';
+                    btnS2.innerHTML = '<i data-lucide="arrow-right-circle" class="w-4 h-4"></i><span>Oper Sisa Stok ke Shift 2</span>';
+                }
             }
 
-            // Filter pencarian (tetap terurut A-Z)
-            const keyword = document.getElementById('cariKue').value.toLowerCase();
-            const filteredKue = sortedDaftarKue.filter(k =>
-                k.nama.toLowerCase().includes(keyword) ||
-                (k.sumber && k.sumber.toLowerCase().includes(keyword))
-            );
-
-            const tbody = document.getElementById('tabelRekapBody');
-            const mobileCards = document.getElementById('mobileStokCards');
-            tbody.innerHTML = '';
-            mobileCards.innerHTML = '';
-
-            let totalMasuk = 0;
-            let totalTerjual = 0;
-            let totalRusak = 0;
-            let totalLainnya = 0;
-            let totalSisa = 0;
-            let totalOmzet = 0;
-
-            // Hitung total keseluruhan sesuai shift aktif
-            daftarKue.forEach(k => {
-                const data = getMutasiKue(k, shiftAktif);
-                const sisa = hitungSisa(k, shiftAktif);
-                totalMasuk += data.masuk;
-                totalTerjual += data.terjual;
-                totalRusak += data.rusak;
-                totalLainnya += data.lainnya;
-                totalSisa += sisa;
-                totalOmzet += (data.terjual * k.harga);
-            });
-
-            const isReadOnlyMode = shiftAktif === 'semua';
-
-            // Render Baris Tabel Desktop & Kartu Stok Mobile
-            if (filteredKue.length === 0) {
-                tbody.innerHTML = `
-                    <tr>
-                        <td colspan="9" class="py-8 text-center text-slate-400 text-sm">
-                            Tidak ada data kue yang cocok.
-                        </td>
-                    </tr>
-                `;
-                mobileCards.innerHTML = `
-                    <div class="py-8 text-center text-slate-400 text-sm px-4">
-                        Tidak ada data kue yang cocok.
-                    </div>
-                `;
-            } else {
-                filteredKue.forEach(kue => {
-                    const data = getMutasiKue(kue, shiftAktif);
-                    const sisa = hitungSisa(kue, shiftAktif);
-                    const omzet = data.terjual * kue.harga;
-                    const badgeSisaClass = sisa <= 0
-                        ? 'bg-rose-50 text-rose-700 border-rose-200'
-                        : (sisa <= 5 ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-slate-800 text-amber-300 border-slate-700');
-
-                    const quickBtnMasuk = isReadOnlyMode ? '' : `<button type="button" onclick="quickAdjust('${kue.id}', 'masuk', 1)" aria-label="Tambah 1 Masuk ${kue.nama}" title="Tambah 1 Masuk" class="min-w-[30px] min-h-[30px] flex items-center justify-center text-blue-600 hover:text-blue-800 bg-blue-100/90 hover:bg-blue-200 rounded-lg transition cursor-pointer active:scale-90"><i data-lucide="plus" class="w-3.5 h-3.5 stroke-[2.5]"></i></button>`;
-                    const quickBtnTerjual = isReadOnlyMode ? '' : `<button type="button" onclick="quickAdjust('${kue.id}', 'terjual', 1)" aria-label="Tambah 1 Terjual ${kue.nama}" title="Tambah 1 Terjual" class="min-w-[30px] min-h-[30px] flex items-center justify-center text-emerald-700 hover:text-emerald-900 bg-emerald-100/90 hover:bg-emerald-200 rounded-lg transition cursor-pointer active:scale-90"><i data-lucide="plus" class="w-3.5 h-3.5 stroke-[2.5]"></i></button>`;
-                    const quickBtnRusak = isReadOnlyMode ? '' : `<button type="button" onclick="quickAdjust('${kue.id}', 'rusak', 1)" aria-label="Tambah 1 Rusak ${kue.nama}" title="Tambah 1 Rusak" class="min-w-[30px] min-h-[30px] flex items-center justify-center text-rose-600 hover:text-rose-800 bg-rose-100/90 hover:bg-rose-200 rounded-lg transition cursor-pointer active:scale-90"><i data-lucide="plus" class="w-3.5 h-3.5 stroke-[2.5]"></i></button>`;
-
-                    // 1. Render Kartu Mobile (Ramah layar sentuh tanpa perlu geser tabel ke samping)
-                    const cardDiv = document.createElement('div');
-                    cardDiv.className = 'p-4 space-y-3 hover:bg-slate-50/70 transition';
-                    cardDiv.innerHTML = `
-                        <div class="flex items-start justify-between gap-2">
-                            <div>
-                                <h3 class="font-bold text-slate-800 text-sm">${kue.nama}</h3>
-                                <p class="text-[11px] text-slate-500 mt-0.5">${kue.sumber || 'Produksi Toko'} &bull; <span class="font-semibold text-slate-700">${formatRupiah(kue.harga)}</span></p>
-                            </div>
-                            <div class="flex items-center gap-2 shrink-0">
-                                <div class="text-right">
-                                    <span class="inline-block px-2.5 py-1 rounded-lg text-xs font-extrabold border ${badgeSisaClass}">
-                                        Sisa: ${sisa}
-                                    </span>
-                                    <p class="text-[11px] font-bold text-emerald-700 mt-1">${formatRupiah(omzet)}</p>
-                                </div>
-                                <button type="button" onclick="hapusJenisKueConfirm('${kue.id}')" aria-label="Hapus ${kue.nama}" title="Hapus Kue" class="min-w-[38px] min-h-[38px] flex items-center justify-center text-slate-400 hover:text-rose-600 rounded-xl hover:bg-rose-50 transition cursor-pointer active:scale-90">
-                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
-                                </button>
-                            </div>
-                        </div>
-                        <div class="grid grid-cols-4 gap-2 pt-1">
-                            <div class="bg-blue-50/80 border border-blue-100 rounded-xl p-2 flex flex-col items-center justify-between">
-                                <span class="text-[10px] font-bold text-blue-600 uppercase">Masuk</span>
-                                <div class="flex items-center gap-1.5 mt-1">
-                                    <span class="font-extrabold text-blue-800 text-sm">${data.masuk}</span>
-                                    ${quickBtnMasuk}
-                                </div>
-                            </div>
-                            <div class="bg-emerald-50/80 border border-emerald-100 rounded-xl p-2 flex flex-col items-center justify-between">
-                                <span class="text-[10px] font-bold text-emerald-600 uppercase">Terjual</span>
-                                <div class="flex items-center gap-1.5 mt-1">
-                                    <span class="font-extrabold text-emerald-800 text-sm">${data.terjual}</span>
-                                    ${quickBtnTerjual}
-                                </div>
-                            </div>
-                            <div class="bg-rose-50/80 border border-rose-100 rounded-xl p-2 flex flex-col items-center justify-between">
-                                <span class="text-[10px] font-bold text-rose-600 uppercase">Rusak</span>
-                                <div class="flex items-center gap-1.5 mt-1">
-                                    <span class="font-extrabold text-rose-800 text-sm">${data.rusak}</span>
-                                    ${quickBtnRusak}
-                                </div>
-                            </div>
-                            <div class="bg-amber-50/80 border border-amber-100 rounded-xl p-2 flex flex-col items-center justify-between">
-                                <span class="text-[10px] font-bold text-amber-600 uppercase">Lainnya</span>
-                                <span class="font-extrabold text-amber-800 text-sm mt-1">${data.lainnya}</span>
-                            </div>
-                        </div>
-                    `;
-                    mobileCards.appendChild(cardDiv);
-
-                    // 2. Render Baris Tabel Desktop
-                    const tr = document.createElement('tr');
-                    tr.className = 'hover:bg-slate-50/90 transition group';
-                    tr.innerHTML = `
-                        <td class="py-3 px-4">
-                            <div class="font-semibold text-slate-800">${kue.nama}</div>
-                            <div class="text-[11px] text-slate-400">${kue.sumber || 'Produksi Toko'}</div>
-                        </td>
-                        <td class="py-3 px-3 text-right text-xs font-medium text-slate-600">
-                            ${formatRupiah(kue.harga)}
-                        </td>
-                        <td class="py-3 px-3 text-center">
-                            <div class="inline-flex items-center gap-1.5 bg-blue-50/70 px-2 py-1 rounded-lg border border-blue-100">
-                                <span class="font-bold text-blue-700 min-w-[20px]">${data.masuk}</span>
-                                ${quickBtnMasuk}
-                            </div>
-                        </td>
-                        <td class="py-3 px-3 text-center">
-                            <div class="inline-flex items-center gap-1.5 bg-emerald-50/70 px-2 py-1 rounded-lg border border-emerald-100">
-                                <span class="font-bold text-emerald-700 min-w-[20px]">${data.terjual}</span>
-                                ${quickBtnTerjual}
-                            </div>
-                        </td>
-                        <td class="py-3 px-3 text-center">
-                            <div class="inline-flex items-center gap-1.5 bg-rose-50/70 px-2 py-1 rounded-lg border border-rose-100">
-                                <span class="font-bold text-rose-700 min-w-[20px]">${data.rusak}</span>
-                                ${quickBtnRusak}
-                            </div>
-                        </td>
-                        <td class="py-3 px-3 text-center">
-                            <span class="font-semibold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-lg border border-amber-100 inline-block">
-                                ${data.lainnya}
-                            </span>
-                        </td>
-                        <td class="py-3 px-3 text-center bg-slate-50/60">
-                            <span class="inline-block px-2.5 py-1 rounded-lg text-xs font-bold border ${badgeSisaClass}">
-                                ${sisa}
-                            </span>
-                        </td>
-                        <td class="py-3 px-4 text-right font-semibold text-slate-700 text-xs">
-                            ${formatRupiah(omzet)}
-                        </td>
-                        <td class="py-3 px-3 text-center">
-                            <button onclick="hapusJenisKueConfirm('${kue.id}')" title="Hapus Kue" class="text-slate-400 hover:text-rose-600 p-1.5 rounded-lg hover:bg-rose-50 transition cursor-pointer">
-                                <i data-lucide="trash-2" class="w-4 h-4"></i>
-                            </button>
-                        </td>
-                    `;
-                    tbody.appendChild(tr);
-                });
-            }
-
-            // Update Kartu Ringkasan
-            document.getElementById('statMasuk').textContent = totalMasuk;
-            document.getElementById('statTerjual').textContent = totalTerjual;
-            document.getElementById('statOmzet').textContent = formatRupiah(totalOmzet);
-            document.getElementById('statRusak').textContent = totalRusak;
-            document.getElementById('statLainnya').textContent = totalLainnya;
-            document.getElementById('statSisa').innerHTML = `${totalSisa} <span class="text-sm font-normal text-slate-300">pcs</span>`;
-            document.getElementById('infoJumlahJenis').textContent = `Menampilkan ${filteredKue.length} dari ${daftarKue.length} jenis kue`;
-
-            renderLog();
-            lucide.createIcons();
-        }
-
-        // Render Log Riwayat sesuai Shift Aktif
-        function renderLog() {
-            const container = document.getElementById('logAktivitas');
-            container.innerHTML = '';
-
-            const filteredLog = shiftAktif === 'semua'
-                ? riwayatLog
-                : riwayatLog.filter(item => item.shift === shiftAktif);
-
-            if (filteredLog.length === 0) {
-                container.innerHTML = `<p class="text-xs text-slate-400 italic py-2">Belum ada aktivitas tercatat pada shift ini.</p>`;
-                return;
-            }
-
-            const badgeConfig = {
-                masuk: { label: 'Kue Masuk', cls: 'bg-blue-100 text-blue-700' },
-                terjual: { label: 'Terjual', cls: 'bg-emerald-100 text-emerald-700' },
-                rusak: { label: 'Rusak/Basi', cls: 'bg-rose-100 text-rose-700' },
-                lainnya: { label: 'Lainnya', cls: 'bg-amber-100 text-amber-800' }
-            };
-
-            filteredLog.forEach(item => {
-                const badge = badgeConfig[item.tipe] || badgeConfig.lainnya;
-                const shiftTag = item.shift === 'shift1'
-                    ? '<span class="px-1.5 py-0.5 rounded bg-amber-100/80 text-amber-800 font-bold text-[10px]">S1</span>'
-                    : '<span class="px-1.5 py-0.5 rounded bg-indigo-100/80 text-indigo-800 font-bold text-[10px]">S2</span>';
-                const petugasTag = item.petugas ? `<span class="text-[10px] font-semibold text-slate-500 bg-white px-1.5 py-0.5 rounded border border-slate-200/80">@${item.petugas}</span>` : '';
-
-                const div = document.createElement('div');
-                div.className = 'flex items-center justify-between text-xs bg-slate-50 hover:bg-slate-100/80 px-3.5 py-2.5 rounded-xl border border-slate-100 transition';
-                div.innerHTML = `
-                    <div class="flex items-center gap-2 flex-wrap">
-                        ${shiftTag}
-                        <span class="font-mono text-slate-400 font-medium">${item.waktu}</span>
-                        <span class="px-2 py-0.5 rounded-md font-semibold text-[11px] ${badge.cls}">${badge.label}</span>
-                        <span class="font-bold text-slate-800">${item.kue}</span>
-                        <span class="font-semibold text-slate-700">(${item.jumlah} pcs)</span>
-                        ${petugasTag}
-                        ${item.catatan ? `<span class="text-slate-500 italic">— "${item.catatan}"</span>` : ''}
-                    </div>
-                `;
-                container.appendChild(div);
-            });
-        }
-
-        // Toggle dropdown sub-kategori saat memilih "Lainnya"
-        function toggleKeteranganLainnya() {
-            const selected = document.querySelector('input[name="jenisMutasi"]:checked').value;
-            const box = document.getElementById('boxSubLainnya');
-            if (selected === 'lainnya') {
-                box.classList.remove('hidden');
-            } else {
-                box.classList.add('hidden');
+            if (btnBesok) {
+                if (sudahOperBesok) {
+                    btnBesok.disabled = true;
+                    btnBesok.className = (shiftAktif === 'shift2' ? '' : 'hidden ') + 'w-full sm:w-auto min-h-[44px] bg-emerald-100 text-emerald-700 border border-emerald-300 font-bold text-xs px-4 py-2.5 rounded-xl flex items-center justify-center gap-2 cursor-not-allowed opacity-90';
+                    btnBesok.innerHTML = '<i data-lucide="check-circle-2" class="w-4 h-4"></i><span>Sudah Dioper ke Besok</span>';
+                } else {
+                    btnBesok.disabled = false;
+                    btnBesok.className = (shiftAktif === 'shift2' ? '' : 'hidden ') + 'w-full sm:w-auto min-h-[44px] bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow-sm transition-all flex items-center justify-center gap-2 active:scale-95 cursor-pointer';
+                    btnBesok.innerHTML = '<i data-lucide="calendar-plus" class="w-4 h-4"></i><span>Oper Sisa Stok ke Shift 1 Besok</span>';
+                }
             }
         }
 
@@ -1695,23 +1481,13 @@
             }
 
             kue[shiftAktif][tipe] += delta;
-            const waktu = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-            riwayatLog.unshift({
-                waktu,
-                shift: shiftAktif,
-                tipe,
-                kue: kue.nama,
-                jumlah: delta,
-                catatan: 'Tambah cepat (+1)',
-                petugas: sesiPetugas ? sesiPetugas.nama : 'Kasir'
-            });
-
-            renderDashboard();
-            simpanKeCloud();
-        }
-
-        // Oper Sisa Stok dari Shift 1 ke Shift 2 (Handover)
+        // Oper Sisa Stok dari Shift 1 ke Shift 2 (1x Klik - Anti Double)
         function operStokKeShift2Confirm() {
+            if (sudahOperShift2) {
+                showToast('Sisa stok Shift 1 sudah pernah dioper ke Shift 2!', 'error');
+                return;
+            }
+
             let totalSisaS1 = 0;
             daftarKue.forEach(k => {
                 const sisa = hitungSisa(k, 'shift1');
@@ -1725,7 +1501,7 @@
 
             showKonfirmasi(
                 'Oper Sisa Stok ke Shift 2?',
-                `Sebanyak ${totalSisaS1} pcs sisa stok Shift 1 akan dipindahkan menjadi Kue Masuk di Shift 2.`,
+                `Sebanyak ${totalSisaS1} pcs sisa stok Shift 1 akan dipindahkan menjadi Kue Masuk di Shift 2. Tombol akan terkunci otomatis agar tidak terjadi dobel.`,
                 () => {
                     const waktu = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
                     daftarKue.forEach(k => {
@@ -1743,6 +1519,8 @@
                             });
                         }
                     });
+                    sudahOperShift2 = true;
+                    updateTombolHandover();
                     renderDashboard();
                     simpanKeCloud();
                     gantiShift('shift2');
@@ -1751,8 +1529,13 @@
             );
         }
 
-        // Oper Sisa Stok dari Shift 2 Hari Ini ke Shift 1 Besok
+        // Oper Sisa Stok dari Shift 2 Hari Ini ke Shift 1 Besok (1x Klik - Anti Double)
         function operStokShift2KeBesokConfirm() {
+            if (sudahOperBesok) {
+                showToast('Sisa stok Shift 2 sudah pernah dioper ke Shift 1 besok!', 'error');
+                return;
+            }
+
             let totalSisaS2 = 0;
             daftarKue.forEach(k => {
                 const sisa = hitungSisa(k, 'shift2');
@@ -1772,7 +1555,7 @@
 
             showKonfirmasi(
                 'Oper Sisa Stok ke Shift 1 Besok?',
-                `Sebanyak ${totalSisaS2} pcs sisa stok Shift 2 akan ditambahkan ke Kue Masuk Shift 1 tanggal ${tglBesok}.`,
+                `Sebanyak ${totalSisaS2} pcs sisa stok Shift 2 akan ditambahkan ke Kue Masuk Shift 1 tanggal ${tglBesok}. Tombol akan terkunci otomatis agar tidak dobel.`,
                 async () => {
                     const waktu = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
                     const daftarKueBesok = daftarKue.map(k => ({
@@ -1839,6 +1622,9 @@
                                     updatedAt: Date.now()
                                 });
                             }
+                            sudahOperBesok = true;
+                            updateTombolHandover();
+                            simpanKeCloud();
                             showToast(`Sisa stok (${totalSisaS2} pcs) berhasil dioper ke Shift 1 tanggal ${tglBesok}!`, 'success');
                         } catch (err) {
                             console.error('Gagal oper stok ke besok:', err);
@@ -2290,9 +2076,14 @@
                     });
                     if (shiftAktif === 'semua') {
                         riwayatLog = [];
+                        sudahOperShift2 = false;
+                        sudahOperBesok = false;
                     } else {
                         riwayatLog = riwayatLog.filter(item => item.shift !== shiftAktif);
+                        if (shiftAktif === 'shift1') sudahOperShift2 = false;
+                        if (shiftAktif === 'shift2') sudahOperBesok = false;
                     }
+                    updateTombolHandover();
                     renderDashboard();
                     simpanKeCloud();
                     showToast(`Data stok ${targetLabel} telah di-reset ke 0.`, 'success');
